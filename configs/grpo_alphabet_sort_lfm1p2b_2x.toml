@@ -1,0 +1,35 @@
+# GRPO on alphabet-sort (LFM2.5-1.2B) — "2x" CURIOSITY variant of
+# configs/grpo_alphabet_sort_lfm1p2b.toml. Two knobs doubled vs the canonical
+# reproducible run, everything else identical:
+#   * num_train_epochs 5 -> 10   (DOUBLE the training steps: 500 -> 1000)
+#   * num_generations  8 -> 16   (DOUBLE the rollouts / GRPO group size)
+# gradient_accumulation_steps is also bumped 8 -> 16 so that
+# per_device_train_batch_size(1) * grad_accum(16) is a whole multiple of
+# num_generations(16) (TRL's group-divisibility rule) AND still holds exactly
+# one prompt-group per optimizer step — so the step count scales purely with
+# epochs (100 prompts/epoch x 10 = 1000 steps), not with the bigger group.
+# Separate output_dir + trackio project ("grpo_s0_2x") so it does NOT clobber
+# the 3-seed doc's grpo_s0 result.
+#
+#   python run.py --config configs/grpo_alphabet_sort_lfm1p2b_2x.toml --seed 0 \
+#     --output-dir outputs/alphabet_sweep/grpo_s0_2x
+method = "grpo"
+task = "env:primeintellect/alphabet-sort"
+model = "lfm2.5-1.2b"
+max_samples = 100
+max_prompt_length = 512
+max_completion_length = 1024
+repetition_penalty = 1.2
+chat_template = "on"
+# DOUBLED: 5 -> 10 epochs => 1000 optimizer steps (was 500).
+num_train_epochs = 10.0
+# DOUBLED: 8 -> 16 generations per prompt (rollouts / GRPO group size).
+num_generations = 16
+# Bumped 8 -> 16 to satisfy grad_accum % num_generations == 0 while keeping
+# exactly one prompt-group per step (so steps track epochs, not group size).
+gradient_accumulation_steps = 16
+# 100-step cadence keeps ~10 checkpoints over the 1000-step horizon (matches the
+# original run's 10-ckpt granularity, so eval cost stays comparable).
+save_steps = 100
+output_dir = "outputs/alphabet_sweep/grpo_s0_2x"
+use_trackio = true

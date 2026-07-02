@@ -1,0 +1,37 @@
+# GRPO on alphabet-sort (LFM2.5-1.2B poster cell) — sort a list of words alphabetically.
+# Hub-backed task: needs .venv-prime (see README).
+# Install once: scripts/setup_prime_venv.sh primeintellect/alphabet-sort
+#
+#   python run.py --config configs/grpo_alphabet_sort_lfm1p2b.toml --seed 0
+#
+# This is the reproducible, single-file version of the exploratory run that
+# VALIDATED the gradient (outputs/alphabet_explore/grpo_lfm1.2b_s0): held-out
+# [100:200] greedy reward 0.535 -> ~0.62 (+0.08), exact 0.230 -> ~0.36 (+0.13),
+# saturating by ~2.5 epochs. alphabet-sort is off-floor + learnable at this scale
+# (base greedy 0.535/0.230; see base-headroom grid), so the within-group advantage
+# stays informative. Distinct from configs/grpo_alphabet_sort.toml (qwen3.5-0.8b,
+# the teammate's cell) — this one is the LFM1.2B ES-vs-GRPO comparison cell.
+#
+# NB: no ENV_CUSTOMIZATIONS entry for alphabet-sort, so the held-out eval uses the
+# spec defaults (eval_max_prompt=512, eval_max_new=768) and is run with an explicit
+# CLI `--slice 100:200` (disjoint from the 100-row train draw). Greedy, rep 1.0.
+method = "grpo"
+task = "env:primeintellect/alphabet-sort"
+model = "lfm2.5-1.2b"
+max_samples = 100
+# Prompts are short word lists; 512 is ample and matches the eval spec default
+# (train==eval discipline — eval reads these from run_config.json).
+max_prompt_length = 512
+max_completion_length = 1024
+# rep 1.2 during the T=1.0 sampled rollouts keeps the 8 generations from
+# degenerating into repeats (matches the validated run).
+repetition_penalty = 1.2
+chat_template = "on"
+# Saturates by ~2.5 epochs; 5 gives margin + a flat tail to confirm no erosion.
+# ~1 min/epoch at this size, so this is ~5-6 min end to end.
+num_train_epochs = 5.0
+save_steps = 50
+output_dir = "outputs/grpo-alphabet-sort-lfm1p2b"
+# Trackio dashboard (project name = output-dir basename, e.g. "grpo_s0"). Reads the
+# HF token from ~/.cache/huggingface/token; pushes to space finnff/trackio.
+use_trackio = true
