@@ -31,7 +31,14 @@ SEEDS=("${@:-0}")                       # positional args = seeds
 ONLY="${ONLY:-both}"                    # both | grpo | es
 CFG_GRPO="${CFG_GRPO:-grpo_countdown}"
 CFG_ES="${CFG_ES:-es_countdown}"
-MODEL="lfm2.5-1.2b"
+MODEL="${MODEL:-lfm2.5-1.2b}"        # env-overridable; --model passed to BOTH train & eval
+# Verbose models (e.g. Qwen) clip out their answer at the LFM-tuned 512 cap, which
+# starves the GRPO/ES signal. MAX_NEW (e.g. 1024) raises the TRAIN completion budget
+# AND anchors the eval to it via --decode-from (so base + every ckpt decode at the
+# SAME cap -> paired, no base under-scoring). Unset => original LFM-512 behavior.
+MAX_NEW="${MAX_NEW:-}"
+ES_MB="${ES_MB:-}"                   # optional es_member_batch override (VRAM lever at large MAX_NEW)
+ES_EXTRA=(); [ -n "$ES_MB" ] && ES_EXTRA=(--es-member-batch "$ES_MB")
 HELD=(--task countdown --model "$MODEL" --chat-template on --slice 0:100 --decode greedy --kl)
 
 case "$ONLY" in both|grpo|es) ;; *) echo "ONLY must be both|grpo|es (got '$ONLY')"; exit 2 ;; esac
@@ -42,8 +49,9 @@ mkdir -p "$OUT"
 train() {  # name  config  extra-flags...
   local name="$1" cfg="$2"; shift 2
   echo "===== TRAIN $name  [$*]  ($(date +%H:%M:%S)) ====="
+  local cap_args=(); [ -n "$MAX_NEW" ] && cap_args=(--max-completion-length "$MAX_NEW")
   # tee -> live step output on the terminal AND a full log on disk.
-  "$PY" run.py --config "configs/$cfg.toml" --seed "$SEED" \
+  "$PY" run.py --config "configs/$cfg.toml" --seed "$SEED" --model "$MODEL" "${cap_args[@]}" \
     --output-dir "$OUT/${name}_s${SEED}" "$@" 2>&1 \
     | tee "$OUT/${name}_s${SEED}.log" \
     && echo "OK  TRAIN $name ($(date +%H:%M:%S))" \
@@ -67,8 +75,11 @@ eval_curve() {  # name  run-dir
   if [ "${#ADAPTERS[@]}" -lt 2 ]; then
     echo "SKIP EVAL $name s${SEED}: no checkpoints under $d"; return 1
   fi
+  # When MAX_NEW is set, anchor base+ckpts to the training cap (--decode-from reads
+  # max_completion_length from the run dir; --decode greedy in HELD still wins the mode).
+  local df_args=(); [ -n "$MAX_NEW" ] && df_args=(--decode-from "$d")
   echo "===== EVAL $name s${SEED}  [${ADAPTERS[*]:1}]  ($(date +%H:%M:%S)) ====="
-  "$PY" -m grpo_es.eval "${HELD[@]}" \
+  "$PY" -m grpo_es.eval "${HELD[@]}" "${df_args[@]}" \
     --adapter "${ADAPTERS[@]}" \
     --json "$OUT/eval_${name}_s${SEED}.json" \
     --per-sample "$OUT/persample_${name}_s${SEED}.jsonl" 2>&1 \
@@ -83,7 +94,7 @@ for SEED in "${SEEDS[@]}"; do
     train grpo_countdown "$CFG_GRPO" && eval_curve grpo_countdown "$OUT/grpo_countdown_s${SEED}"
   fi
   if [ "$ONLY" = both ] || [ "$ONLY" = es ]; then
-    train es_countdown "$CFG_ES" && eval_curve es_countdown "$OUT/es_countdown_s${SEED}"
+    train es_countdown "$CFG_ES" "${ES_EXTRA[@]}" && eval_curve es_countdown "$OUT/es_countdown_s${SEED}"
   fi
 done
 

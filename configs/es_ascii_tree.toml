@@ -1,0 +1,43 @@
+# ES on ascii-tree — convert an English description into an ASCII directory tree.
+# Hub-backed task: needs .venv-prime (see README).
+# Install once: scripts/setup_prime_venv.sh primeintellect/ascii-tree
+#
+#   python run.py --config configs/es_ascii_tree.toml --seed 0
+#
+# Why this env: SingleTurnEnv with a DENSE graded reward (SequenceMatcher.ratio
+# + longest-matching-block / line-count), so both legs get a smooth signal
+# instead of the all-or-nothing collapse that sinks binary-reward envs. The env
+# grades a raw <ascii_formatted> block, so format_scaffold is off (env path).
+#
+# GLYPH-NORMALIZED REWARD (auto-wired). The base draws structurally-correct
+# trees but with different connector glyphs than gold (`--`/box-drawing vs
+# `+--`/backtick-`--`/`|`), so the env's exact-text SequenceMatcher scored them
+# ~0 (near-binary in practice). The CLI env: path now swaps in a spine-local
+# rubric (grpo_es/rewards/ascii_tree_glyphnorm.py) that canonicalizes
+# glyphs+indent before diffing, via ENV_CUSTOMIZATIONS in
+# grpo_es/tasks/from_env.py — no flags needed. Blend matches the env (0.3 ratio
+# + 0.7 longest-block/line-count).
+#
+# MEASURED LIFT (lfm2.5-1.2b, this rubric, short probe): mean reward 0.006
+# (env's exact-text reward) -> ~0.05, nonzero steps 13/96 -> 64/96, peak
+# 0.05 -> 0.35, with an upward within-run trend (GRPO halves 0.031->0.077, ES
+# 0.041->0.065) — real learning, not just a higher floor.
+# Keys are RunConfig field names; any CLI flag still overrides what's here.
+method = "es"
+task = "env:primeintellect/ascii-tree"
+model = "lfm2.5-1.2b"
+max_samples = 64
+# Prompts carry a worked example + the target description (~450 tok); trees run
+# long. Hold both well above the 512 default so nothing is truncated, and keep
+# train==eval (eval reads these same fields from run_config.json).
+max_prompt_length = 1024
+max_completion_length = 1024
+es_population = 16
+es_eval_batch = 8
+es_steps = 40
+# Chat template ON (poster discipline): LFM2.5 ships one and bare prompts drop
+# instruct models out of distribution; eval uses the same setting (train==eval).
+chat_template = "on"
+# Checkpoint cadence matched to the poster (es_ifeval_poster.toml).
+save_steps = 20
+output_dir = "outputs/es-ascii-tree"
