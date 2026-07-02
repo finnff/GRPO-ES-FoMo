@@ -1,0 +1,45 @@
+# GRPO on alphabet-sort (Qwen3.5-0.8B) — the qwen counterpart to the LFM1.2B
+# ES-vs-GRPO cell (configs/grpo_alphabet_sort_lfm1p2b.toml). Same methodology so
+# the two models are directly comparable: same 100-row train pool, same two
+# disjoint held-out slices (100:200 + 200:300), greedy eval, chat_template on.
+#
+#   python run.py --config configs/grpo_alphabet_sort_qwen0p8b.toml --seed 0 \
+#     --output-dir outputs/alphabet_qwen/qwen_grpo_s0
+#
+# Base headroom (disjoint slices, greedy, n=200): reward 0.4473 / exact 0.315
+# (s100 0.418/0.29, s200 0.477/0.34) — off-floor + learnable, like the LFM cell
+# (base 0.503). Qwen has LOWER graded reward but HIGHER exact than LFM at base.
+# Base completion length ~72-74 tok, clip 0% at eval_max_new 768, so alphabet
+# answers are short here (thinking auto-off on the 0.8B template via
+# apply_chat_template's enable_thinking=False) — unlike qwen-countdown, no
+# verbose-clip starvation, so no need to widen the eval budget.
+method = "grpo"
+task = "env:primeintellect/alphabet-sort"
+model = "qwen3.5-0.8b"
+max_samples = 100
+max_prompt_length = 512
+# 512 is ample for the ~72-tok answers. Kept tight (vs the greedy-clean 1024)
+# because qwen's runaway repetition loops under SAMPLING clip at the cap and cost
+# the full budget — a lower cap makes the doomed loops ~2x cheaper without losing
+# any valid answer (longest valid ~150 tok).
+max_completion_length = 512
+# QWEN DECODE-LOOP FIX. At the default temperature=1.0, ~40% of the 8 sampled
+# rollouts degenerate into runaway repetition loops that clip at the cap and score
+# 0 (the pathology from the base-headroom grid: "Qwen clips = repetition loops,
+# not thinking"). That starves GRPO — many groups are all-zero => zero advantage =>
+# no gradient. Dropping to 0.7 (the recommended qwen sampling temp) suppresses the
+# loops; rep 1.2 further discourages repeats. This is a qwen-specific decode knob,
+# parallel to the qwen-countdown cell needing max_new=1024. (Eval stays GREEDY for
+# both models, so this does not affect the held-out comparison.)
+temperature = 0.7
+repetition_penalty = 1.2
+chat_template = "on"
+# Mirror the LFM cell: saturates by ~2.5 epochs, 5 gives a flat tail to confirm
+# no erosion. Qwen is ~3-6x slower per token than LFM, but alphabet answers are
+# short (~72 tok), so this stays a modest run.
+num_train_epochs = 5.0
+save_steps = 50
+# Distinct basename => trackio project "qwen_grpo_s0" (won't collide with the LFM
+# cell's "grpo_s0").
+output_dir = "outputs/alphabet_qwen/qwen_grpo_s0"
+use_trackio = true

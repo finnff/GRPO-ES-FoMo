@@ -64,7 +64,7 @@ esac
 OUT="${OUT_DIR:-outputs/prime_pydantic_sweep}"
 mkdir -p "$OUT"
 ENV="env:primeintellect/pydantic-adherence"
-MODEL="lfm2.5-1.2b"
+MODEL="${MODEL:-lfm2.5-1.2b}"           # env-overridable; --model passed to BOTH train & eval
 
 # max_samples from a config (default 100 if unset/unreadable) -> used to place
 # the eval window disjoint from the train draw shuffle[0:max_samples].
@@ -98,7 +98,7 @@ train() {  # name  config  extra-flags...
   local name="$1" cfg="$2"; shift 2
   echo "===== TRAIN $name  [$*]  ($(date +%H:%M:%S)) ====="
   # tee -> live step output on the terminal AND a full log on disk.
-  python run.py --config "configs/$cfg.toml" --seed "$SEED" \
+  python run.py --config "configs/$cfg.toml" --seed "$SEED" --model "$MODEL" \
     --output-dir "$OUT/${name}_s${SEED}" "$@" 2>&1 \
     | tee "$OUT/${name}_s${SEED}.log" \
     && echo "OK  TRAIN $name ($(date +%H:%M:%S))" \
