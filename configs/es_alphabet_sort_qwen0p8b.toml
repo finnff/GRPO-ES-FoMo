@@ -1,0 +1,40 @@
+# ES on alphabet-sort (Qwen3.5-0.8B) — the qwen counterpart to the LFM1.2B ES leg
+# (configs/es_alphabet_sort_lfm1p2b.toml). IDENTICAL population/batch/optimizer
+# parameters to the LFM cell so the two models are directly comparable; only the
+# model and output_dir differ.
+#
+#   python run.py --config configs/es_alphabet_sort_qwen0p8b.toml --seed 0 \
+#     --output-dir outputs/alphabet_qwen/qwen_es_s0
+#
+# NO qwen decode hack needed here (unlike the GRPO leg's temp 0.7). ES uses
+# es_greedy_fitness=true, so fitness rollouts are GREEDY — and qwen greedy on
+# alphabet is clean (base eval clip 0%, len ~72), so the T=1.0 sampling repetition
+# loops that starved the GRPO leg never arise. rep stays at the default 1.0 to
+# match the greedy rep-1.0 held-out objective (same reasoning as the LFM leg).
+#
+# DISJOINT HELD-OUT: max_samples=100 => train draws rows [0:100]; the eval curve
+# uses --slice 100:200 + 200:300 (disjoint). Same 100-row train pool as the GRPO leg.
+method = "es"
+task = "env:primeintellect/alphabet-sort"
+model = "qwen3.5-0.8b"
+max_samples = 100
+max_prompt_length = 512
+max_completion_length = 1024
+
+# --- countdown-v3 winner recipe, IDENTICAL to the LFM alphabet ES leg ---
+es_lr = 1e-4                  # baked winner (NOT the cap-saturating 3e-4/0.05)
+es_noise_ratio = 0.2          # sigma = 0.2*||theta0||/sqrt(d)
+es_trust_ratio = 1.0          # protective cap at 1.0*init_norm
+es_greedy_fitness = true      # decisive lever: deterministic pairs + greedy objective
+
+es_population = 64            # antithetic pairs (128 members/step)
+es_eval_batch = 16           # train prompts/member for fitness (resampled each step)
+es_member_batch = 12         # VRAM/throughput lever (short answers => well under 32 GB)
+es_steps = 44                # countdown sweet spot (cap binds ~48; pydantic decays after)
+save_steps = 11              # ckpts at 11/22/33/44 -> held-out trajectory to catch the peak
+
+chat_template = "on"
+use_trackio = true
+# Distinct basename => trackio project "qwen_es_s0" (won't collide with the LFM
+# cell's "es_s0" nor the qwen GRPO "qwen_grpo_s0").
+output_dir = "outputs/alphabet_qwen/qwen_es_s0"

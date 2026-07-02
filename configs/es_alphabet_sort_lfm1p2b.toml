@@ -1,0 +1,51 @@
+# ES on alphabet-sort (LFM2.5-1.2B poster cell) — sort a list of words alphabetically.
+# Hub-backed task: needs .venv-prime (see README).
+# Install once: scripts/setup_prime_venv.sh primeintellect/alphabet-sort
+#
+#   python run.py --config configs/es_alphabet_sort_lfm1p2b.toml --seed 0
+#
+# THE TUNED-GREEDY ES RECIPE (mirrors the countdown-v3 WINNER, same model). On
+# countdown this exact recipe took ES from a null (-0.019) to +0.185 == GRPO
+# (see configs/es_countdown_v3.toml, results/COUNTDOWN_LFM1p2B_GRPO_ES_RESULTS.md).
+# alphabet-sort is the same off-floor/learnable shape at this scale, and GRPO has a
+# confirmed gradient here (grpo_alphabet_sort_lfm1p2b.toml: +0.08 held-out), so this
+# is the matched ES leg of the ES-vs-GRPO comparison.
+#
+# TWO decisive levers vs the old inert ES (pop16 / default lr):
+#   1. es_greedy_fitness = true — FREE. Fitness rollouts go greedy, so (a) both
+#      members of each antithetic pair are deterministic => pair_adv is PURELY the
+#      perturbation effect, and (b) we optimize EXACTLY the greedy held-out
+#      objective (kills the sampled-train-vs-greedy-eval mismatch).
+#   2. es_lr 1e-4 in the capped forced-KL regime — the in-window step that lets
+#      theta_dev climb without pinning the trust cap (the 3e-4/0.05 footgun).
+#
+# GREEDY-FITNESS PURITY: repetition_penalty is left at the default 1.0 (NOT the
+# GRPO leg's 1.2). The held-out curve is evaluated greedy at rep 1.0, and greedy
+# fitness only lines up with that objective if training rollouts also use rep 1.0.
+# lfm1.2b greedy on alphabet does NOT loop (base eval clip 0.00, len ~76), so no
+# rep penalty is needed to keep decode sane.
+#
+# DISJOINT HELD-OUT: max_samples=100 => train draws rows [0:100]; the eval curve
+# uses --slice 100:200 (disjoint). Same 100-row train pool as the GRPO leg.
+method = "es"
+task = "env:primeintellect/alphabet-sort"
+model = "lfm2.5-1.2b"
+max_samples = 100
+max_prompt_length = 512
+max_completion_length = 1024
+
+# Proven capped forced-KL regime at the in-window lr (the countdown v2->v3 fix).
+es_lr = 1e-4                  # baked winner (NOT the cap-saturating 3e-4/0.05)
+es_noise_ratio = 0.2          # sigma = 0.2*||theta0||/sqrt(d)
+es_trust_ratio = 1.0          # protective cap at 1.0*init_norm
+es_greedy_fitness = true      # decisive lever: deterministic pairs + greedy objective
+
+es_population = 64            # antithetic pairs (128 members/step)
+es_eval_batch = 16           # train prompts/member for fitness (resampled each step)
+es_member_batch = 12         # VRAM/throughput lever (short answers => well under 32 GB)
+es_steps = 44                # countdown sweet spot (cap binds ~48; pydantic decays after)
+save_steps = 11              # ckpts at 11/22/33/44 -> held-out trajectory to catch the peak
+
+chat_template = "on"
+use_trackio = true
+output_dir = "outputs/es-alphabet-sort-lfm1p2b"
