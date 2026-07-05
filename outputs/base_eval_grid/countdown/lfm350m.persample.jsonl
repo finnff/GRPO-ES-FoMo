@@ -1,0 +1,100 @@
+{"adapter": "base", "i": 0, "reward": 0.21763764082403103, "gate": 1.0, "len": 20, "clipped": false, "snippet": "10 + 25 + 9 + 8 = 50"}
+{"adapter": "base", "i": 1, "reward": 1.962615573354719e-17, "gate": 1.0, "len": 20, "clipped": false, "snippet": "3 + 3 + 9 + 50 = 600"}
+{"adapter": "base", "i": 2, "reward": 0.0, "gate": 1.0, "len": 76, "clipped": false, "snippet": "The target is 420, which can be expressed as 75 + 60.\n\nFinal answer: 75 + 60"}
+{"adapter": "base", "i": 3, "reward": 0.0034005881378754844, "gate": 1.0, "len": 20, "clipped": false, "snippet": "6 + 5 + 2 + 75 = 150"}
+{"adapter": "base", "i": 4, "reward": 4.800341815181647e-12, "gate": 1.0, "len": 20, "clipped": false, "snippet": "6 + 75 + 5 + 8 = 450"}
+{"adapter": "base", "i": 5, "reward": 1.2371267577238462e-14, "gate": 1.0, "len": 20, "clipped": false, "snippet": "7 + 25 + 9 + 3 = 486"}
+{"adapter": "base", "i": 6, "reward": 0.0, "gate": 1.0, "len": 44, "clipped": false, "snippet": "5 + 1 - 100 + 4 = 5 - 96 + 4 = -91 + 4 = -87"}
+{"adapter": "base", "i": 7, "reward": 0.11662912394210093, "gate": 1.0, "len": 19, "clipped": false, "snippet": "9 + 50 - 9 + 6 = 45"}
+{"adapter": "base", "i": 8, "reward": 0.0007400959797414052, "gate": 1.0, "len": 24, "clipped": false, "snippet": "8 + 10 + 2 + 100 = 136\n\n"}
+{"adapter": "base", "i": 9, "reward": 0.0, "gate": 1.0, "len": 64, "clipped": false, "snippet": "25 + 3 = 28  \n28 + 10 = 38  \n38 + 9 = 47  \n\nFinal expression: 47"}
+{"adapter": "base", "i": 10, "reward": 0.00016107274301426937, "gate": 1.0, "len": 24, "clipped": false, "snippet": "3 + 10 + 100 + 7 = 140\n\n"}
+{"adapter": "base", "i": 11, "reward": 0.0, "gate": 1.0, "len": 19, "clipped": false, "snippet": "11 - 100 + 10 - 7\n\n"}
+{"adapter": "base", "i": 12, "reward": 0.21763764082403103, "gate": 1.0, "len": 19, "clipped": false, "snippet": "75 - 3 + 4 - 4 = 70"}
+{"adapter": "base", "i": 13, "reward": 0.10153154954452943, "gate": 1.0, "len": 21, "clipped": false, "snippet": "4 + 8 + 5 + 50 = 88\n\n"}
+{"adapter": "base", "i": 14, "reward": 0.0, "gate": 1.0, "len": 63, "clipped": false, "snippet": "25 + 8 = 33  \n33 + 10 = 43  \n43 + 9 = 52  \nFinal expression: 52"}
+{"adapter": "base", "i": 15, "reward": 0.02209708691207961, "gate": 1.0, "len": 19, "clipped": false, "snippet": "8 + 7 + 25 + 6 = 11"}
+{"adapter": "base", "i": 16, "reward": 0.015625, "gate": 1.0, "len": 21, "clipped": false, "snippet": "1 + 25 + 10 + 10 = 56"}
+{"adapter": "base", "i": 17, "reward": 0.0, "gate": 1.0, "len": 37, "clipped": false, "snippet": "54 - 50 = 4  \n4 + 6 = 10  \n10 - 1 = 9"}
+{"adapter": "base", "i": 18, "reward": 0.047366142703449944, "gate": 1.0, "len": 20, "clipped": false, "snippet": "75 + 4 - 10 + 8 = 83"}
+{"adapter": "base", "i": 19, "reward": 0.10153154954452943, "gate": 1.0, "len": 21, "clipped": false, "snippet": "6 + 25 + 5 + 1 = 47\n\n"}
+{"adapter": "base", "i": 20, "reward": 0.01030865555291324, "gate": 1.0, "len": 19, "clipped": false, "snippet": "50 + 3 - 4 + 7 = 64"}
+{"adapter": "base", "i": 21, "reward": 0.0, "gate": 1.0, "len": 59, "clipped": false, "snippet": "8 + 75 = 83  \n83 - 7 = 76  \n76 + 3 = 79  \n79 \u00f7 4368 \u2248 0.018"}
+{"adapter": "base", "i": 22, "reward": 0.06698584140851832, "gate": 1.0, "len": 19, "clipped": false, "snippet": "50 + 9 - 6 + 7 = 61"}
+{"adapter": "base", "i": 23, "reward": 0.09473228540689989, "gate": 1.0, "len": 19, "clipped": false, "snippet": "75 + 2 - 6 + 6 = 63"}
+{"adapter": "base", "i": 24, "reward": 0.050765774772264724, "gate": 1.0, "len": 19, "clipped": false, "snippet": "3 + 2 + 25 + 1 = 54"}
+{"adapter": "base", "i": 25, "reward": 2.0255768747355433e-51, "gate": 1.0, "len": 23, "clipped": false, "snippet": "3 + 2 + 8 + 75 = 1752\n\n"}
+{"adapter": "base", "i": 26, "reward": 0.0, "gate": 1.0, "len": 16, "clipped": false, "snippet": "56 - 50 + 6 = 12"}
+{"adapter": "base", "i": 27, "reward": 0.04419417382415922, "gate": 1.0, "len": 21, "clipped": false, "snippet": "6 + 4 + 2 + 25 = 37\n\n"}
+{"adapter": "base", "i": 28, "reward": 0.0, "gate": 1.0, "len": 45, "clipped": false, "snippet": "10 + 7 + 9 + (50 - 33) = 10 + 7 + 9 + 17 = 43"}
+{"adapter": "base", "i": 29, "reward": 0.025382887386132362, "gate": 1.0, "len": 19, "clipped": false, "snippet": "50 + 4 - 8 + 9 = 62"}
+{"adapter": "base", "i": 30, "reward": 0.07179364718731468, "gate": 1.0, "len": 20, "clipped": false, "snippet": "3 + 10 + 5 + 25 = 48"}
+{"adapter": "base", "i": 31, "reward": 0.017948411796828673, "gate": 1.0, "len": 20, "clipped": false, "snippet": "50 + 10 - 5 + 3 = 62"}
+{"adapter": "base", "i": 32, "reward": 0.0, "gate": 1.0, "len": 14, "clipped": false, "snippet": "72 - 100 = -28"}
+{"adapter": "base", "i": 33, "reward": 0.08246924442330589, "gate": 1.0, "len": 28, "clipped": false, "snippet": "10 + 6 + 3 + 25 = 48\n\nTarget"}
+{"adapter": "base", "i": 34, "reward": 0.00032214548602853873, "gate": 1.0, "len": 21, "clipped": false, "snippet": "100 + 1 - 4 + 8 = 113"}
+{"adapter": "base", "i": 35, "reward": 0.0, "gate": 1.0, "len": 45, "clipped": false, "snippet": "50 + 2 = 52  \n52 + 6 = 58  \n58 + 8 = 66  \n\n66"}
+{"adapter": "base", "i": 36, "reward": 5.588333372936667e-22, "gate": 1.0, "len": 84, "clipped": false, "snippet": "The target is 714, which can be expressed as 2 \u00d7 7 \u00d7 100.\n\nFinal answer: 2 \u00d7 7 \u00d7 100"}
+{"adapter": "base", "i": 37, "reward": 1.25, "gate": 1.0, "len": 19, "clipped": false, "snippet": "8 + 75 - 3 + 4 = 84"}
+{"adapter": "base", "i": 38, "reward": 0.0, "gate": 1.0, "len": 88, "clipped": false, "snippet": "Numbers: 4, 7, 75, 7  \nTarget: 82  \nDifference: 82 - 4 = 78 + 7 = 85  \n\nFinal answer: 85"}
+{"adapter": "base", "i": 39, "reward": 0.00034526698300124393, "gate": 1.0, "len": 22, "clipped": false, "snippet": "9 + 7 + 75 + 3 = 189\n\n"}
+{"adapter": "base", "i": 40, "reward": 0.0, "gate": 1.0, "len": 53, "clipped": false, "snippet": "8 + 6 + 7 + (50 - 58) = 8 + 6 + 7 - 10 = 21 - 10 = 11"}
+{"adapter": "base", "i": 41, "reward": 0.002093307544016197, "gate": 1.0, "len": 29, "clipped": false, "snippet": "9 + 4 + 75 + 10 = 108\n\nTarget"}
+{"adapter": "base", "i": 42, "reward": 0.10881882041201552, "gate": 1.0, "len": 19, "clipped": false, "snippet": "25 + 8 - 1 + 2 = 34"}
+{"adapter": "base", "i": 43, "reward": 1.9365606221109274e-07, "gate": 1.0, "len": 21, "clipped": false, "snippet": "4 + 5 - 3 + 100 = 309"}
+{"adapter": "base", "i": 44, "reward": 0.0, "gate": 1.0, "len": 20, "clipped": false, "snippet": "23 - 6 + 25 - 8 = 23"}
+{"adapter": "base", "i": 45, "reward": 0.0078125, "gate": 1.0, "len": 20, "clipped": false, "snippet": "50 + 10 - 3 + 4 = 67"}
+{"adapter": "base", "i": 46, "reward": 2.88570019917329e-15, "gate": 1.0, "len": 20, "clipped": false, "snippet": "4 + 25 + 3 + 5 = 500"}
+{"adapter": "base", "i": 47, "reward": 0.125, "gate": 1.0, "len": 19, "clipped": false, "snippet": "50 + 9 - 8 + 3 = 64"}
+{"adapter": "base", "i": 48, "reward": 0.0, "gate": 1.0, "len": 18, "clipped": false, "snippet": "219 - 75 + 2 = 164"}
+{"adapter": "base", "i": 49, "reward": 0.0, "gate": 1.0, "len": 144, "clipped": false, "snippet": "86 = 100 \u00d7 (1 - 9/5)\n\nFirst, simplify the fraction inside the parentheses: (1 - 9/5) = (5 - 9)/5 = -4/5\n\nThen, multiply by 100: -4/5 \u00d7 100 = -80"}
+{"adapter": "base", "i": 50, "reward": 1.7796192007766848e-06, "gate": 1.0, "len": 21, "clipped": false, "snippet": "9 + 5 + 50 + 3 = 63\n\n"}
+{"adapter": "base", "i": 51, "reward": 8.615851166441641e-14, "gate": 1.0, "len": 21, "clipped": false, "snippet": "9 + 1 + 50 + 3 = 63\n\n"}
+{"adapter": "base", "i": 52, "reward": 0.0009111650307976637, "gate": 1.0, "len": 19, "clipped": false, "snippet": "8 + 75 - 4 + 7 = 86"}
+{"adapter": "base", "i": 53, "reward": 2.3494441876118133e-79, "gate": 1.0, "len": 23, "clipped": false, "snippet": "4 + 10 + 75 + 9 = 269\n\n"}
+{"adapter": "base", "i": 54, "reward": 0.0, "gate": 1.0, "len": 70, "clipped": false, "snippet": "The target is 1007, which can be expressed as 1007 \u00f7 1 + 10 + 6 + 100."}
+{"adapter": "base", "i": 55, "reward": 0.0625, "gate": 1.0, "len": 19, "clipped": false, "snippet": "7 + 50 + 8 - 3 = 84"}
+{"adapter": "base", "i": 56, "reward": 0.08838834764831845, "gate": 1.0, "len": 48, "clipped": false, "snippet": "6 + 50 + 9 + 4 = 93\n\nThe final answer is: **93**"}
+{"adapter": "base", "i": 57, "reward": 0.0, "gate": 1.0, "len": 38, "clipped": false, "snippet": "100 + 9 + 5 + 8 = 142\n\n7200 \u00f7 142 \u2248 50"}
+{"adapter": "base", "i": 58, "reward": 0.0, "gate": 1.0, "len": 73, "clipped": false, "snippet": "The target is 50, which can be expressed as 6 times 8.\n\nFinal answer: 6\u00d78"}
+{"adapter": "base", "i": 59, "reward": 0.0063457218465330905, "gate": 1.0, "len": 82, "clipped": false, "snippet": "The target is 112, which can be expressed as 50 + 7 + 2.\n\nFinal answer: 50 + 7 + 2"}
+{"adapter": "base", "i": 60, "reward": 0.00016107274301426937, "gate": 1.0, "len": 21, "clipped": false, "snippet": "1 + 6 + 2 + 100 = 135"}
+{"adapter": "base", "i": 61, "reward": 0.0, "gate": 1.0, "len": 136, "clipped": false, "snippet": "The target is 2700, which can be expressed as 2700 \u00f7 9 + 7 + 3.\n\nStep 1: Divide 2700 by 9.  \nStep 2: Result is 300.  \n\nFinal answer: 300"}
+{"adapter": "base", "i": 62, "reward": 0.13397168281703664, "gate": 1.0, "len": 20, "clipped": false, "snippet": "3 + 9 + 50 + 10 = 63"}
+{"adapter": "base", "i": 63, "reward": 0.0, "gate": 1.0, "len": 38, "clipped": false, "snippet": "100 + 1 + 3 + 8 = 112\n\n2400 \u00f7 112 = 21"}
+{"adapter": "base", "i": 64, "reward": 0.0, "gate": 1.0, "len": 91, "clipped": false, "snippet": "The target is 1358, which can be expressed as 4 \u00d7 3 \u00d7 5 \u00d7 11.\n\nFinal answer: 4 \u00d7 3 \u00d7 5 \u00d7 11"}
+{"adapter": "base", "i": 65, "reward": 0.0, "gate": 1.0, "len": 68, "clipped": false, "snippet": "50 + 2 = 52  \n52 + 10 = 62  \n62 + 6 = 68  \n\nFinal expression: **68**"}
+{"adapter": "base", "i": 66, "reward": 0.08246924442330589, "gate": 1.0, "len": 19, "clipped": false, "snippet": "6 + 9 + 75 + 8 = 82"}
+{"adapter": "base", "i": 67, "reward": 0.0, "gate": 1.0, "len": 63, "clipped": false, "snippet": "25 + 3 = 28  \n28 + 6 = 34  \n34 + 7 = 41  \n\nFinal expression: 41"}
+{"adapter": "base", "i": 68, "reward": 0.13397168281703664, "gate": 1.0, "len": 20, "clipped": false, "snippet": "100 + 8 - 9 + 1 = 91"}
+{"adapter": "base", "i": 69, "reward": 0.08246924442330589, "gate": 1.0, "len": 21, "clipped": false, "snippet": "1 + 3 + 50 + 9 = 63\n\n"}
+{"adapter": "base", "i": 70, "reward": 0.009618315729257157, "gate": 1.0, "len": 19, "clipped": false, "snippet": "75 + 9 - 7 + 5 = 96"}
+{"adapter": "base", "i": 71, "reward": 0.0, "gate": 1.0, "len": 50, "clipped": false, "snippet": "6 + 50 + 8 + 10 = 98\n\n318 - 98 = 220\n\n220 \u00f7 4 = 55"}
+{"adapter": "base", "i": 72, "reward": 0.16493848884661177, "gate": 1.0, "len": 19, "clipped": false, "snippet": "75 + 5 - 3 + 3 = 86"}
+{"adapter": "base", "i": 73, "reward": 1.3852347332169483e-26, "gate": 1.0, "len": 24, "clipped": false, "snippet": "2 + 50 + 3 + 6 = 85\n\n900"}
+{"adapter": "base", "i": 74, "reward": 0.008974205898414337, "gate": 1.0, "len": 19, "clipped": false, "snippet": "3 + 75 - 9 + 4 = 85"}
+{"adapter": "base", "i": 75, "reward": 1.25, "gate": 1.0, "len": 19, "clipped": false, "snippet": "2 + 8 + 75 + 5 = 90"}
+{"adapter": "base", "i": 76, "reward": 0.08838834764831845, "gate": 1.0, "len": 19, "clipped": false, "snippet": "7 + 50 + 8 + 1 = 86"}
+{"adapter": "base", "i": 77, "reward": 0.0, "gate": 1.0, "len": 34, "clipped": false, "snippet": "25 + 7 + 10 + 8 = 50\n\n330 \u00f7 4 = 82"}
+{"adapter": "base", "i": 78, "reward": 0.0, "gate": 1.0, "len": 60, "clipped": false, "snippet": "75 + 4 = 79  \n79 + 10 = 89  \n89 + 2 = 91  \n\n91 \u00f7 292 \u2248 0.312"}
+{"adapter": "base", "i": 79, "reward": 0.0, "gate": 1.0, "len": 66, "clipped": false, "snippet": "100 + 8 = 108  \n108 + 10 = 118  \n118 + 9 = 127  \n\n127 \u00f7 172 \u2248 0.72"}
+{"adapter": "base", "i": 80, "reward": 4.2429428119103546e-13, "gate": 1.0, "len": 49, "clipped": false, "snippet": "9 + 10 + 3 + 50 = 64\n\nThe final answer is: **64**"}
+{"adapter": "base", "i": 81, "reward": 7.798178285420685e-12, "gate": 1.0, "len": 48, "clipped": false, "snippet": "8 + 9 + 50 + 2 = 93\n\nThe final answer is: **93**"}
+{"adapter": "base", "i": 82, "reward": 0.0018223300615953274, "gate": 1.0, "len": 23, "clipped": false, "snippet": "6 + 8 + 1 + 100 = 135\n\n"}
+{"adapter": "base", "i": 83, "reward": 3.42338787018369e-08, "gate": 1.0, "len": 22, "clipped": false, "snippet": "8 + 50 + 8 + 6 = 102\n\n"}
+{"adapter": "base", "i": 84, "reward": 0.0, "gate": 1.0, "len": 40, "clipped": false, "snippet": "50 + 2 = 52  \n52 + 9 = 61  \n61 + 10 = 71"}
+{"adapter": "base", "i": 85, "reward": 0.00022779125769941593, "gate": 1.0, "len": 19, "clipped": false, "snippet": "1 + 3 + 50 + 9 = 63"}
+{"adapter": "base", "i": 86, "reward": 0.08246924442330589, "gate": 1.0, "len": 20, "clipped": false, "snippet": "25 + 5 - 3 + 10 = 53"}
+{"adapter": "base", "i": 87, "reward": 0.0, "gate": 1.0, "len": 189, "clipped": false, "snippet": "Numbers: 9, 7, 100, 3  \nTarget: 30  \nStep 1: Subtract 100 from 9 \u2192 9 - 100 = -91  \nStep 2: Subtract 7 from -91 \u2192 -91 - 7 = -98  \nStep 3: Divide -98 by 3 \u2192 -98 \u00f7 3 = -32  \n\nFinal answer: -32"}
+{"adapter": "base", "i": 88, "reward": 0.0, "gate": 1.0, "len": 36, "clipped": false, "snippet": "9 + 25 + 10 + 3 = 45\n\n2250 \u00f7 45 = 50"}
+{"adapter": "base", "i": 89, "reward": 0.09473228540689989, "gate": 1.0, "len": 21, "clipped": false, "snippet": "6 + 100 + 2 + 7 = 101"}
+{"adapter": "base", "i": 90, "reward": 0.09473228540689989, "gate": 1.0, "len": 19, "clipped": false, "snippet": "9 + 1 - 5 + 75 = 66"}
+{"adapter": "base", "i": 91, "reward": 0.0, "gate": 1.0, "len": 159, "clipped": false, "snippet": "The target is 3500, which can be expressed as 3500 \u00f7 50 + 7 + 10.\n\nStep 1: Divide 3500 by 50 \u2192 70.\n\nStep 2: Add 7 \u2192 77.\n\nStep 3: Add 10 \u2192 87.\n\nFinal answer: 87"}
+{"adapter": "base", "i": 92, "reward": 0.0, "gate": 1.0, "len": 33, "clipped": false, "snippet": "25 + 6 + 6 + 10 = 51\n\n51 \u00f7 3 = 17"}
+{"adapter": "base", "i": 93, "reward": 0.023683071351724972, "gate": 1.0, "len": 22, "clipped": false, "snippet": "10 + 3 + 25 + 9 = 53\n\n"}
+{"adapter": "base", "i": 94, "reward": 0.05440941020600775, "gate": 1.0, "len": 73, "clipped": false, "snippet": "The target is 50, which can be expressed as 25 + 3.\n\nFinal answer: 25 + 3"}
+{"adapter": "base", "i": 95, "reward": 0.21763764082403103, "gate": 1.0, "len": 20, "clipped": false, "snippet": "10 + 7 + 5 + 25 = 45"}
+{"adapter": "base", "i": 96, "reward": 0.0, "gate": 1.0, "len": 16, "clipped": false, "snippet": "11 - 100 + 7 - 3"}
+{"adapter": "base", "i": 97, "reward": 1.25, "gate": 1.0, "len": 19, "clipped": false, "snippet": "8 + 9 + 9 + 25 = 51"}
+{"adapter": "base", "i": 98, "reward": 0.0, "gate": 1.0, "len": 16, "clipped": false, "snippet": "6 - 25 + 4 - 7\n\n"}
+{"adapter": "base", "i": 99, "reward": 0.07694652583405727, "gate": 1.0, "len": 23, "clipped": false, "snippet": "5 + 100 + 1 + 10 = 96\n\n"}

@@ -1,0 +1,2 @@
+{"step": 1, "fitness_mean": 0.14853050595238088, "fitness_best": 0.26706349206349206, "mean_len": 1334.650390625, "empty_frac": 0.0, "tokens": 1570084, "theta_dev": 1.2456790486626073, "step_time": 468.70521447999636}
+{"step": 2, "fitness_mean": 0.3296766493055556, "fitness_best": 0.43573232323232325, "mean_len": 990.76953125, "empty_frac": 0.0, "tokens": 2890235, "theta_dev": 1.8998786309104838, "step_time": 424.6575862769969}

@@ -2,50 +2,81 @@
 # Hub-backed task: needs .venv-prime (see README).
 # Install once: scripts/setup_prime_venv.sh primeintellect/pydantic-adherence
 #
-#   python run.py --config configs/es_pydantic_adherence.toml --seed 0
+#   # LFM2.5-1.2B cell (this file's primary; the paper's pyd x LFM ES leg):
+#   PYDANTIC_DIFFICULTY_KEEP_FILE=outputs/pydantic_difficulty0_sha1.json \
+#     python run.py --config configs/es_pydantic_adherence.toml --seed 0
+#   # Qwen3.5-0.8B cell (SAME recipe; only the model + VRAM lever differ):
+#   PYDANTIC_DIFFICULTY_KEEP_FILE=outputs/pydantic_difficulty0_sha1.json \
+#     python run.py --config configs/es_pydantic_adherence.toml --seed 0 \
+#       --model qwen3.5-0.8b --es-member-batch 4
+#   # Multi-seed / 2-GPU drivers: scripts/lfm_pydantic_2gpu_es.sh (LFM),
+#   #   outputs/qwen_pydantic_sweep/seeds12_driver.sh (Qwen).
+#
+# THE TUNED-GREEDY ES WINNER RECIPE (P2 rerun) — BAKED, was CLI-only before.
+# This file used to bake the OLD exploratory recipe (pop16 / sampled-fitness /
+# es_lr 2e-5 / 64-train / 40 steps); the winner lived only in the P2 drivers' CLI
+# overrides, so the paper's headline did NOT reproduce from this file. The winner
+# is now baked here (same move as es_countdown_v2 -> es_countdown_v3), verified
+# field-for-field against outputs/lfm_pydantic_p2/es_lfm_pydantic_full_s*/ and
+# outputs/qwen_pydantic_sweep/es_pydantic_eb16_full_s*/ run_config.json.
+#
+# TWO decisive levers vs the old inert ES (pop16 / default lr):
+#   1. es_greedy_fitness = true — FREE. Fitness rollouts go greedy, so (a) both
+#      members of each antithetic pair are deterministic => pair_adv is PURELY the
+#      perturbation effect, and (b) we optimize EXACTLY the greedy held-out objective.
+#   2. es_lr 1e-4 in the capped forced-KL regime (trust_ratio 1.0) — the in-window
+#      step that lets theta_dev climb WITHOUT pinning the trust cap. The old 0.05
+#      (and even 3e-4) SATURATES the cap every step (coef ~0.8 puts the raw pre-clamp
+#      step at ~570x R), so the master just random-walks the R-sphere (theta_dev flat,
+#      fitness DECLINES). See memory es-trust-region-saturation-seed0.
+#
+# RESULT (held-out slice 500:600, greedy, 3 seeds; shared base reward 0.4397 / exact 0.010):
+#   pyd x LFM  ES @peak(ckpt-40) +0.1559 +- 0.0098  = 57% of matched GRPO @500 (+0.2734)
+#   pyd x Qwen ES @peak(ckpt-36) +0.352  +- 0.004   = 73% of matched GRPO
+# Shuffle control (--es-shuffle-fitness) lands flat/negative => the gain is
+# reward-aligned SELECTION, not same-norm movement. See
+# results/PYDANTIC_LFM1p2B_GRPO_ES_RESULTS.md and PYDANTIC_QWEN0p8B_GRPO_ES_RESULTS.md.
 #
 # GRADED REWARD + ROW-FILTER (auto-wired). The env's stock reward is binary
 # (1.0 iff the JSON validates against the per-sample schema, else 0.0), which
-# collapses ES fitness spread / GRPO within-group advantage; worse, its reward
-# fn THROWS on forward-ref schemas (they need model_rebuild(), which the env
-# never calls). The CLI env: path now (a) swaps in a spine-local graded rubric
-# — fraction of model fields that validate (grpo_es/rewards/pydantic_graded.py)
-# — and (b) drops rows whose schema can't load here, both via ENV_CUSTOMIZATIONS
-# in grpo_es/tasks/from_env.py. No flags needed. The filter calls model_rebuild()
-# (the rescue the env omits), so most forward-ref schemas now LOAD and stay
-# winnable; only genuinely-dead ones (missing optional deps like email-validator,
-# or unfixable) are dropped — 123/1971 here. No more "is not fully defined"
-# tracebacks. Schema lives in the `info` column (answer empty); survives intact.
-#
-# MEASURED LIFT (lfm2.5-1.2b, this graded reward, short ES probe): fitness mean
-# 0.026 (binary baseline) -> ~0.23, best peak 0.333 -> 0.682 — dense signal,
-# off the floor.
+# collapses ES fitness spread; worse, its reward fn THROWS on forward-ref schemas
+# (they need model_rebuild(), which the env never calls). The CLI env: path now
+# (a) swaps in a spine-local graded rubric — fraction of model fields that validate
+# (grpo_es/rewards/pydantic_graded.py) — and (b) drops rows whose schema can't load
+# here, both via ENV_CUSTOMIZATIONS in grpo_es/tasks/from_env.py. No flags needed.
+# The filter calls model_rebuild() (the rescue the env omits), so most forward-ref
+# schemas LOAD and stay winnable; only genuinely-dead ones are dropped. The paper's
+# runs ADDITIONALLY pin the diff-0 train pool via PYDANTIC_DIFFICULTY_KEEP_FILE
+# (drops 656/1971 rows) — set it in the environment (above) to reproduce the exact
+# train draw; without it the reward still works, but on a larger, easier pool.
 method = "es"
 task = "env:primeintellect/pydantic-adherence"
-model = "lfm2.5-1.2b"
-max_samples = 64
+model = "lfm2.5-1.2b"           # pyd x Qwen cell overrides with --model qwen3.5-0.8b
+
+# 500 UNIQUE training prompts (shuffle(data_seed=0)[0:500] diff-0 pool) — the
+# binding lever the old 64/1-epoch left on the table. Eval window [500:600] stays
+# disjoint by construction (ENV_CUSTOMIZATIONS pins the pydantic eval_offset to 500).
+max_samples = 500
 # Prompts embed a full Pydantic config (~1000 tok) — the 512 default would
-# truncate the schema the model is asked to satisfy. Keep train==eval (eval
-# reads these from run_config.json).
+# truncate the schema. Keep train==eval (eval reads these from run_config.json).
 max_prompt_length = 2048
 max_completion_length = 1024
-# es_lr: the default 0.05 SATURATES the trust region every step on this LoRA
-# geometry — coef = es_lr/(2N*sigma) ~ 0.8 puts the raw pre-clamp step at ~570x
-# R(=3.37), so the clamp pins theta_dev at R from step 1 and the master just
-# random-walks the R-sphere (theta_dev flat to 7 sig-figs, fitness DECLINES;
-# the inert poster ES, see outputs/prime/es_pydantic_s0). 2e-5 puts the raw step
-# at ~0.17x R so the cap UNBINDS and theta_dev climbs from <R (verified on
-# pydantic: 0.41 -> 0.73 -> ... not pinned). The sweep can still override via
-# --es-lr / ES_LR= (CLI beats this TOML key).
-es_lr = 2e-5
-es_population = 16
-es_eval_batch = 8
-es_steps = 40
-# Chat template ON (poster discipline): LFM2.5 ships one and bare prompts drop
+
+# --- countdown-v3 winner recipe (BAKED; was CLI-only before the P2 rerun) ---
+es_lr = 1e-4                  # in-window step (NOT the cap-saturating 2e-5/3e-4/0.05)
+es_noise_ratio = 0.2          # sigma = 0.2*||theta0||/sqrt(d)
+es_trust_ratio = 1.0          # protective cap at 1.0*init_norm
+es_greedy_fitness = true      # decisive lever: deterministic pairs + greedy objective
+
+es_population = 64            # antithetic pairs (128 members/step)
+es_eval_batch = 16           # train prompts/member for fitness (resampled each step)
+es_member_batch = 8          # VRAM/throughput lever ONLY (pyd x Qwen used 4); science-neutral
+es_steps = 44                # pydantic peaks ~ckpt-36/40 then decays; 44 catches the peak
+save_steps = 4               # ckpts at 4,8,...,44 -> fine held-out trajectory (prereg peak ckpt-40)
+
+# Chat template ON (poster discipline): LFM2.5/Qwen ship one and bare prompts drop
 # instruct models out of distribution; eval uses the same setting (train==eval).
 chat_template = "on"
-# Checkpoint cadence matched to the poster (es_ifeval.toml).
-save_steps = 20
 # Log per-step metrics (fitness_mean/theta_dev/mean_len) to trackio; falls back
 # to history.jsonl if trackio init fails (guarded import in es.py).
 use_trackio = true

@@ -9,8 +9,8 @@
 # [100:200] greedy reward 0.535 -> ~0.62 (+0.08), exact 0.230 -> ~0.36 (+0.13),
 # saturating by ~2.5 epochs. alphabet-sort is off-floor + learnable at this scale
 # (base greedy 0.535/0.230; see base-headroom grid), so the within-group advantage
-# stays informative. Distinct from configs/grpo_alphabet_sort.toml (qwen3.5-0.8b,
-# the teammate's cell) — this one is the LFM1.2B ES-vs-GRPO comparison cell.
+# stays informative. Distinct from configs/unused/grpo_alphabet_sort.toml (an
+# early qwen3.5-0.8b draft, archived) — this one is the LFM1.2B ES-vs-GRPO cell.
 #
 # NB: no ENV_CUSTOMIZATIONS entry for alphabet-sort, so the held-out eval uses the
 # spec defaults (eval_max_prompt=512, eval_max_new=768) and is run with an explicit

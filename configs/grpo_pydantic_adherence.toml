@@ -2,50 +2,65 @@
 # Hub-backed task: needs .venv-prime (see README).
 # Install once: scripts/setup_prime_venv.sh primeintellect/pydantic-adherence
 #
-#   python run.py --config configs/grpo_pydantic_adherence.toml --seed 0
-#   # OR (recommended — seed sweep + paired held-out [500:600] eval, re-baselined):
-#   ONLY=grpo bash scripts/prime_pydantic_sweep.sh 0 1 2
+#   # LFM2.5-1.2B cell (this file's primary; the paper's pyd x LFM GRPO leg):
+#   PYDANTIC_DIFFICULTY_KEEP_FILE=outputs/pydantic_difficulty0_sha1.json \
+#     python run.py --config configs/grpo_pydantic_adherence.toml --seed 0
+#   # Qwen3.5-0.8B cell (SAME recipe; only the model differs):
+#   PYDANTIC_DIFFICULTY_KEEP_FILE=outputs/pydantic_difficulty0_sha1.json \
+#     python run.py --config configs/grpo_pydantic_adherence.toml --seed 0 --model qwen3.5-0.8b
+#   # Multi-seed / 2-GPU drivers: scripts/lfm_pydantic_2gpu_grpo.sh (LFM),
+#   #   outputs/qwen_pydantic_sweep/seeds12_driver.sh (Qwen).
+#
+# MATCHED-DENOMINATOR RECIPE (P2 rerun) — BAKED, was CLI-only before.
+# This file used to bake an EARLIER validated recipe (gen8 / lr3e-5 / pdtb1 — the
+# +0.1704 curve in memory strong-pydantic-heldout-curve). The paper's pyd x LFM and
+# pyd x Qwen GRPO legs used the gen16 / lr1e-4 / pdtb2 recipe that the P2 drivers
+# passed as CLI overrides, so the headline did NOT reproduce from this file. That
+# winner is now baked here, verified field-for-field against
+# outputs/lfm_pydantic_p2/grpo_lfm_pydantic_full_s*/ and
+# outputs/qwen_pydantic_sweep/grpo_pydantic_full_s*/ run_config.json.
+#
+# VALIDATED RESULT (lfm2.5-1.2b, seeds 0-2, held-out [500:600]; base reward 0.4397):
+#   GRPO @500 +0.2734 +- 0.0182 (Δ mean reward), exact 0.010 -> ~0.19; the
+#   per-checkpoint held-out curve climbs to step 500 with no erosion. pyd x Qwen
+#   GRPO @ckpt-325 +0.481 (the ES denominator for the 73% recovery figure).
 #
 # GRADED REWARD + ROW-FILTER (auto-wired). The env's stock reward is binary
-# (1.0 iff the JSON validates against the per-sample schema, else 0.0), which
-# collapses GRPO within-group advantage; worse, its reward fn THROWS on
-# forward-ref schemas (they need model_rebuild(), which the env never calls).
-# The CLI env: path now (a) swaps in a spine-local graded rubric — fraction of
-# model fields that validate (grpo_es/rewards/pydantic_graded.py) — and (b) drops
-# rows whose schema can't load here, both via ENV_CUSTOMIZATIONS in
-# grpo_es/tasks/from_env.py. No flags needed. The filter calls model_rebuild()
-# (the rescue the env omits), so most forward-ref schemas now LOAD and stay
-# winnable; only genuinely-dead ones (missing optional deps like email-validator,
-# or unfixable) are dropped — 123/1971 here. Schema lives in the `info` column.
-#
-# VALIDATED RESULT (lfm2.5-1.2b, seeds 0-2, held-out [500:600]): mean graded
-# reward 0.3929 (base) -> 0.5634 +- 0.0376  (Δ +0.1704, 95% CI [+0.077,+0.264],
-# p~0.006), exact 0.060 -> 0.190 (3.2x). The per-checkpoint held-out curve climbs
-# monotonically to step 500 with no erosion; KL-to-base stays modest (~0.027).
+# (1.0 iff the JSON validates, else 0.0), which collapses GRPO within-group
+# advantage; worse, its reward fn THROWS on forward-ref schemas (they need
+# model_rebuild(), which the env never calls). The CLI env: path swaps in a
+# spine-local graded rubric — fraction of model fields that validate
+# (grpo_es/rewards/pydantic_graded.py) — and drops unloadable rows, both via
+# ENV_CUSTOMIZATIONS in grpo_es/tasks/from_env.py. No flags needed. The paper's
+# runs ADDITIONALLY pin the diff-0 train pool via PYDANTIC_DIFFICULTY_KEEP_FILE
+# (drops 656/1971 rows) — set it (above) to reproduce the exact train draw.
 method = "grpo"
 task = "env:primeintellect/pydantic-adherence"
-model = "lfm2.5-1.2b"
+model = "lfm2.5-1.2b"           # pyd x Qwen cell overrides with --model qwen3.5-0.8b
 
-# More UNIQUE training prompts is the binding lever: the env has ~1850 loadable
-# rows, and the old 100/1-epoch was the data ceiling that left GRPO timid. 500
-# distinct prompts -> the held-out gain above.
+# 500 UNIQUE training prompts is the binding lever: the env has ~1850 loadable
+# rows, and the old 100/1-epoch was the data ceiling that left GRPO timid.
 # ⚠ Train draw is shuffle(seed)[0:max_samples]; the held-out window must START at
 # an index >= max_samples to stay disjoint. ENV_CUSTOMIZATIONS pins the pydantic
-# eval_offset to 500 to match (-> [500:600]), and the sweep also passes
-# --slice 500:600. If you change max_samples, bump that eval_offset in lockstep
-# (grpo_es/tasks/from_env.py) or the held-out eval will overlap training.
+# eval_offset to 500 (-> [500:600]); the drivers also pass --slice 500:600. If you
+# change max_samples, bump that eval_offset in lockstep (grpo_es/tasks/from_env.py)
+# or the held-out eval will overlap training.
 max_samples = 500
 
 # Prompts embed a full Pydantic config (~1000 tok); keep train==eval lengths.
 max_prompt_length = 2048
 max_completion_length = 1024
 
-# Let the policy actually move: learning_rate 2e-5 -> 3e-5 (bigger steps) AND
-# beta 0.04 -> 0.02 (looser KL anchor). At beta=0.04 the run sat at KL~0.004 —
-# far under the honesty budget — so the anchor was over-regularizing and pinning
-# the policy to base. Watch KL/gate/mean_length in the eval JSON: if KL runs hot
-# or mean_length collapses (empty-container reward hack), tighten beta toward 0.04.
-learning_rate = 3e-5
+# Let the policy actually move: 16 rollouts/group at lr 1e-4, effective batch
+# = pdtb 2 x gacc 8 = 16 prompt-groups/optimizer-step, beta 0.02 (looser KL anchor
+# than the 0.04 default, which pinned the policy to base at KL~0.004). Watch
+# KL/gate/mean_length in the eval JSON: if KL runs hot or mean_length collapses
+# (empty-container reward hack), tighten beta toward 0.04. Eval stays greedy, so
+# rollout temperature/rep stay at the defaults (1.0 / 1.0).
+num_generations = 16
+learning_rate = 1e-4
+per_device_train_batch_size = 2
+gradient_accumulation_steps = 8
 beta = 0.02
 
 # Chat template ON (poster discipline): LFM2.5 ships one and bare prompts drop
@@ -53,6 +68,6 @@ beta = 0.02
 chat_template = "on"
 # Log per-step metrics (reward/kl/loss) to trackio (TRL report_to="trackio").
 use_trackio = true
-# Checkpoint cadence so the held-out curve has interior points, not just final.
+# Checkpoint cadence so the held-out curve has interior points (25,50,...,500).
 save_steps = 25
 output_dir = "outputs/grpo-pydantic-adherence"

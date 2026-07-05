@@ -1,0 +1,6 @@
+checkpoint- 4  rew 0.4136  exact 0.140  dRew +0.1419  len 1173  clip 0.03
+gstep   8  rew 0.5271  exact 0.190  dRew +0.2554  len 955  clip 0.05
+gstep  16  rew 0.5547  exact 0.230  dRew +0.2830  len 941  clip 0.05
+gstep  24  rew 0.5346  exact 0.200  dRew +0.2629  len 904  clip 0.04
+gstep  32  rew 0.5964  exact 0.180  dRew +0.3246  len 839  clip 0.02
+gstep  40  rew 0.6206  exact 0.240  dRew +0.3489  len 860  clip 0.03

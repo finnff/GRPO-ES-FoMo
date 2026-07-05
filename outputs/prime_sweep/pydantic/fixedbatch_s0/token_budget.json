@@ -1,0 +1,10 @@
+{
+  "num_tokens": 10376456,
+  "global_step": 30,
+  "train_runtime": 991.4461214350304,
+  "mean_step_time": 33.02477085240147,
+  "tokens_per_second": 10465.980728212442,
+  "peak_vram_bytes": 10965749248,
+  "warm_start_tokens": null,
+  "source": "es_loop"
+}

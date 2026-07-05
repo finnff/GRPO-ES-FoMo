@@ -1,0 +1,100 @@
+{"adapter": "base", "i": 0, "reward": 0.31640625, "gate": 1.0, "len": 101, "clipped": false, "snippet": "<alphabetical_sorted>\nAleksiKurkela\nAleksasMazeliauskas\nDerekTeaney\nLiamKeegan\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 1, "reward": 1.0, "gate": 1.0, "len": 71, "clipped": false, "snippet": "<alphabetical_sorted>\nLuciaModugno\nSilviaCagnone\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 2, "reward": 1.0, "gate": 1.0, "len": 102, "clipped": false, "snippet": "<alphabetical_sorted>\nAthanasiosPapaoikonomou\nMagdaliniKardara\nVasilisKalogirou\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 3, "reward": 1.0, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nCorneliusBrand\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 4, "reward": 0.1296, "gate": 1.0, "len": 85, "clipped": false, "snippet": "<alphabetical_sorted>\nDavideRossini\nLucaTaddia\nSimoneBarbarino\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 5, "reward": 0.058369227425014415, "gate": 1.0, "len": 104, "clipped": false, "snippet": "<alphabetical_sorted>\nBerndBruegmann\nGerdLanfermann\nMiguelAlcubierre\nWernerBenger\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 6, "reward": 0.3333333333333333, "gate": 1.0, "len": 89, "clipped": false, "snippet": "<alphabetical_sorted>\nBrunoChristophe\nBernardFoulon\nBenjaminLenoir\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 7, "reward": 1.0, "gate": 1.0, "len": 70, "clipped": false, "snippet": "<alphabetical_sorted>\nCesarGomez\nEnriqueAlvarez\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 8, "reward": 1.0, "gate": 1.0, "len": 63, "clipped": false, "snippet": "<alphabetical_sorted>\nSowmyanJegatheesan\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 9, "reward": 1.0, "gate": 1.0, "len": 100, "clipped": false, "snippet": "<alphabetical_sorted>\nHirofumiNoda\nKazuoMakishima\nShin'yaYamada\nYuuichiUehara\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 10, "reward": 1.0, "gate": 1.0, "len": 60, "clipped": false, "snippet": "<alphabetical_sorted>\nDanielGrumiller\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 11, "reward": 0.41857720098198625, "gate": 1.0, "len": 91, "clipped": false, "snippet": "<alphabetical_sorted>\nBoZhou\nFelixSchmitt\nHaoYan\nYiZhang\nZhongkaiLiu\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 12, "reward": 1.0, "gate": 1.0, "len": 84, "clipped": false, "snippet": "<alphabetical_sorted>\nMarioTonin\nMomchilMinkov\nVincenzoSavona\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 13, "reward": 0.8493465599999999, "gate": 1.0, "len": 58, "clipped": false, "snippet": "<alphabetical_sorted>\nLuke Chamandy\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 14, "reward": 1.0, "gate": 1.0, "len": 65, "clipped": false, "snippet": "<alphabetical_sorted>\nJizeZhao\nXiaoqunWang\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 15, "reward": 0.3333333333333333, "gate": 1.0, "len": 74, "clipped": false, "snippet": "<alphabetical_sorted>\nGregoryBaudot\nStanislasRohart\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 16, "reward": 0.019775390625, "gate": 1.0, "len": 85, "clipped": false, "snippet": "<alphabetical_sorted>\nAbbasSemnani\nAliMahmoudi\nRamazanAlizadeh\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 17, "reward": 1.0, "gate": 1.0, "len": 57, "clipped": false, "snippet": "<alphabetical_sorted>\nSanatanDigal\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 18, "reward": 0.7434662640566432, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nDomenico Sacca\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 19, "reward": 0.1342075528886365, "gate": 1.0, "len": 83, "clipped": false, "snippet": "<alphabetical_sorted>\nJanSteinheimer\nPhilipRau\nStefanSchramm\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 20, "reward": 1.0, "gate": 1.0, "len": 69, "clipped": false, "snippet": "<alphabetical_sorted>\nJernejMravlje\nXiaoyuDeng\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 21, "reward": 0.8598809651494708, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nSimone Fratini\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 22, "reward": 0.17978700719930765, "gate": 1.0, "len": 88, "clipped": false, "snippet": "<alphabetical_sorted>\nDavidLacoste\nHelmutSchiessel\nJulienDeseigne\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 23, "reward": 1.0, "gate": 1.0, "len": 67, "clipped": false, "snippet": "<alphabetical_sorted>\nOanaAndrei\nMuffyCalder\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 24, "reward": 1.0, "gate": 1.0, "len": 89, "clipped": false, "snippet": "<alphabetical_sorted>\nAndreychenkoAlexander\nMikeevLinar\nWolfVerena\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 25, "reward": 0.08944422006607056, "gate": 1.0, "len": 109, "clipped": false, "snippet": "<alphabetical_sorted>\nKohtaMurase\nKenjiToma\nKunihitoIoka\nRyoYamazaki\nShigehiroNagataki\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 26, "reward": 1.0, "gate": 1.0, "len": 72, "clipped": false, "snippet": "<alphabetical_sorted>\nPaulBerceau\nShailendarSaraf\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 27, "reward": 1.0, "gate": 1.0, "len": 57, "clipped": false, "snippet": "<alphabetical_sorted>\nPasiRaumonen\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 28, "reward": 0.3021077372359784, "gate": 1.0, "len": 103, "clipped": false, "snippet": "<alphabetical_sorted>\nKeithBurnett\nKrzysztofGoral\nThorstenKoehler\nThomasGasenzer\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 29, "reward": 0.5, "gate": 1.0, "len": 71, "clipped": false, "snippet": "<alphabetical_sorted>\nAdiSalomon\nMarcinZielinski\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 30, "reward": 1.0, "gate": 1.0, "len": 68, "clipped": false, "snippet": "<alphabetical_sorted>\nChunmingZhao\nXiaojunSun\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 31, "reward": 1.0, "gate": 1.0, "len": 82, "clipped": false, "snippet": "<alphabetical_sorted>\nArnonLewinstein\nGilUner\nStephanRudykh\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 32, "reward": 1.0, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nFrancescoLongo\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 33, "reward": 0.05546513938111373, "gate": 1.0, "len": 113, "clipped": false, "snippet": "<alphabetical_sorted>\nChristianReichl\nKlausEnsslin\nStephanBaer\nThomasIhn\nWernerWegscheider\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 34, "reward": 1.0, "gate": 1.0, "len": 51, "clipped": false, "snippet": "<alphabetical_sorted>\nJinJie\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 35, "reward": 1.0, "gate": 1.0, "len": 62, "clipped": false, "snippet": "<alphabetical_sorted>\nKuiLiu\nXinyiZhang\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 36, "reward": 1.0, "gate": 1.0, "len": 56, "clipped": false, "snippet": "<alphabetical_sorted>\nBijanBagchi\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 37, "reward": 1.0, "gate": 1.0, "len": 79, "clipped": false, "snippet": "<alphabetical_sorted>\nGuodongPang\nRishiTalreja\nWardWhitt\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 38, "reward": 1.0, "gate": 1.0, "len": 74, "clipped": false, "snippet": "<alphabetical_sorted>\nJanelleResch\nLiliaKrivodonova\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 39, "reward": 1.0, "gate": 1.0, "len": 74, "clipped": false, "snippet": "<alphabetical_sorted>\nLazarosGkatzikis\nLorenzoMaggi\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 40, "reward": 1.0, "gate": 1.0, "len": 62, "clipped": false, "snippet": "<alphabetical_sorted>\nSebastienMoulinet\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 41, "reward": 0.434520367435291, "gate": 1.0, "len": 60, "clipped": false, "snippet": "<alphabetical_sorted>\nMatthew Bennett\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 42, "reward": 0.0625, "gate": 1.0, "len": 69, "clipped": false, "snippet": "<alphabetical_sorted>\nAlexeyShapin\nDenisKleyko\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 43, "reward": 1.0, "gate": 1.0, "len": 71, "clipped": false, "snippet": "<alphabetical_sorted>\nDavidPetrosyan\nDominikMuth\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 44, "reward": 1.0, "gate": 1.0, "len": 83, "clipped": false, "snippet": "<alphabetical_sorted>\nDotanIlssar\nHenrykFlashner\nIzhakBucher\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 45, "reward": 1.0, "gate": 1.0, "len": 70, "clipped": false, "snippet": "<alphabetical_sorted>\nLukeBornn\nRaphaelGottardo\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 46, "reward": 0.3238727430965571, "gate": 1.0, "len": 102, "clipped": false, "snippet": "<alphabetical_sorted>\nKohjiYoshikawa\nKenjiHasegawa\nSatoshiTanaka\nTakashiOkamoto\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 47, "reward": 0.5, "gate": 1.0, "len": 73, "clipped": false, "snippet": "<alphabetical_sorted>\nOlgaBurtseva\nSushantTripathy\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 48, "reward": 1.0, "gate": 1.0, "len": 67, "clipped": false, "snippet": "<alphabetical_sorted>\nFelixHalim\nGoetzGraefe\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 49, "reward": 0.4299404825747354, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nGeorge\nTeodoro\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 50, "reward": 0.8598809651494708, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nJoseph Rushton\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 51, "reward": 1.0, "gate": 1.0, "len": 73, "clipped": false, "snippet": "<alphabetical_sorted>\nAymanAbdallah\nSeifedineKadry\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 52, "reward": 0.2517391251929013, "gate": 1.0, "len": 93, "clipped": false, "snippet": "<alphabetical_sorted>\nMatthiasKleinmann\nPhilippSchindler\nTobiasMoroder\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 53, "reward": 0.5, "gate": 1.0, "len": 61, "clipped": false, "snippet": "<alphabetical_sorted>\nKenichiHachitani\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 54, "reward": 0.4113512373959409, "gate": 1.0, "len": 56, "clipped": false, "snippet": "<alphabetical_sorted>\nGuus Bollen\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 55, "reward": 0.8493465599999999, "gate": 1.0, "len": 58, "clipped": false, "snippet": "<alphabetical_sorted>\nAntti Koskela\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 56, "reward": 0.5, "gate": 1.0, "len": 68, "clipped": false, "snippet": "<alphabetical_sorted>\nCarlaFarsi\nEmilyProctor\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 57, "reward": 1.0, "gate": 1.0, "len": 72, "clipped": false, "snippet": "<alphabetical_sorted>\nHiroakiSukegawa\nZhenchaoWen\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 58, "reward": 1.0, "gate": 1.0, "len": 50, "clipped": false, "snippet": "<alphabetical_sorted>\nLunLv\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 59, "reward": 0.5, "gate": 1.0, "len": 52, "clipped": false, "snippet": "<alphabetical_sorted>\nDaiAoki\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 60, "reward": 0.07191837792195963, "gate": 1.0, "len": 101, "clipped": false, "snippet": "<alphabetical_sorted>\nFlorianLenz\nFotisDiakonos\nPeterSchmelcher\nChristophPetri\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 61, "reward": 1.0, "gate": 1.0, "len": 56, "clipped": false, "snippet": "<alphabetical_sorted>\nDaliborStys\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 62, "reward": 0.8598809651494708, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nSachiko Oshima\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 63, "reward": 1.0, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nMaximDvornikov\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 64, "reward": 0.23842108280833527, "gate": 1.0, "len": 116, "clipped": false, "snippet": "<alphabetical_sorted>\nAkihiroDoi\nHideyukiKobayashi\nKentaFujisawa\nMarekiHonma\nKoichiroSugiyama\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 65, "reward": 0.5, "gate": 1.0, "len": 97, "clipped": false, "snippet": "<alphabetical_sorted>\nAndrzejBaran\nJohnTelting\nMaciejWiniarski\nRoyOstensen\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 66, "reward": 1.0, "gate": 1.0, "len": 84, "clipped": false, "snippet": "<alphabetical_sorted>\nDominiqueBoose\nNicolasRivier\nTomasoAste\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 67, "reward": 1.0, "gate": 1.0, "len": 65, "clipped": false, "snippet": "<alphabetical_sorted>\nBerndBank\nMarcGiusti\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 68, "reward": 0.01938477765083144, "gate": 1.0, "len": 112, "clipped": false, "snippet": "<alphabetical_sorted>\nAnandKamlapure\nLasseCornils\nMartinBremholm\nPhilipHofmann\nSujitManna\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 69, "reward": 1.0, "gate": 1.0, "len": 73, "clipped": false, "snippet": "<alphabetical_sorted>\nAmitabhBasu\nGerardCornuejols\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 70, "reward": 1.0, "gate": 1.0, "len": 66, "clipped": false, "snippet": "<alphabetical_sorted>\nAkiraEndo\nKotaroKohno\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 71, "reward": 0.020700400548014152, "gate": 1.0, "len": 103, "clipped": false, "snippet": "<alphabetical_sorted>\nHongGuo\nQingfengSun\nRomainStomp\nSachaSchaer\nYoichiMiyahara\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 72, "reward": 0.24009999999999995, "gate": 1.0, "len": 85, "clipped": false, "snippet": "<alphabetical_sorted>\nBrigitteMercier\nHelenePerrin\nYvesColombe\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 73, "reward": 0.19753086419753083, "gate": 1.0, "len": 72, "clipped": false, "snippet": "<alphabetical_sorted>\nDavidKao\nMungChiang\nTianLan\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 74, "reward": 1.0, "gate": 1.0, "len": 95, "clipped": false, "snippet": "<alphabetical_sorted>\nBartoszJankowski\nKrzysztofSokalski\nMarekPrzybylski\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 75, "reward": 1.0, "gate": 1.0, "len": 81, "clipped": false, "snippet": "<alphabetical_sorted>\nShaogangGong\nTimothyHospedales\nXunXu\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 76, "reward": 0.3333333333333333, "gate": 1.0, "len": 57, "clipped": false, "snippet": "<alphabetical_sorted>\nLevTitarchuk\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 77, "reward": 1.0, "gate": 1.0, "len": 88, "clipped": false, "snippet": "<alphabetical_sorted>\nGabrielBengochea\nMatiasAiello\nRafaelFerraro\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 78, "reward": 0.11366931558675983, "gate": 1.0, "len": 76, "clipped": false, "snippet": "<alphabetical_sorted>\nBahramJalali\nOzdalBoyraz\nYanHan\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 79, "reward": 0.08989350359965383, "gate": 1.0, "len": 88, "clipped": false, "snippet": "<alphabetical_sorted>\nOrrDunkelman\nItaiDinur\nNathanKeller\nRaniHod\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 80, "reward": 1.0, "gate": 1.0, "len": 58, "clipped": false, "snippet": "<alphabetical_sorted>\nGuanghuiHuang\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 81, "reward": 0.8598809651494708, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nWinfried Bruns\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 82, "reward": 1.0, "gate": 1.0, "len": 67, "clipped": false, "snippet": "<alphabetical_sorted>\nChongxingYue\nLanjunLiu\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 83, "reward": 0.41855196343638, "gate": 1.0, "len": 57, "clipped": false, "snippet": "<alphabetical_sorted>\nLerrel Pinto\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 84, "reward": 1.0, "gate": 1.0, "len": 70, "clipped": false, "snippet": "<alphabetical_sorted>\nDavidBrander\nWayneRossman\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 85, "reward": 0.09273576736450195, "gate": 1.0, "len": 77, "clipped": false, "snippet": "<alphabetical_sorted>\nElliPomoni\nIoanaComan\nMasatoTaki\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 86, "reward": 1.0, "gate": 1.0, "len": 84, "clipped": false, "snippet": "<alphabetical_sorted>\nIoannisPachoulakis\nNikolaosPapadopoulos\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 87, "reward": 0.08993198564384185, "gate": 1.0, "len": 87, "clipped": false, "snippet": "<alphabetical_sorted>\nSimoneSeverini\nTingGao\nZhihaoMa\nZhihuaChen\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 88, "reward": 0.07857974826932812, "gate": 1.0, "len": 72, "clipped": false, "snippet": "<alphabetical_sorted>\nKarelLenc\nVassileiosBalntas\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 89, "reward": 0.34688213791911265, "gate": 1.0, "len": 88, "clipped": false, "snippet": "<alphabetical_sorted>\nAriPakman\nDanIsrael\nCostasKounnas\nJanTroost\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 90, "reward": 0.03125, "gate": 1.0, "len": 77, "clipped": false, "snippet": "<alphabetical_sorted>\nHenningVahlbruch\nSimonChelkowski\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 91, "reward": 0.0691610462510174, "gate": 1.0, "len": 84, "clipped": false, "snippet": "<alphabetical_sorted>\nDavidStadler\nHenningMoritz\nJakobMeineke\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 92, "reward": 0.10662224073302788, "gate": 1.0, "len": 73, "clipped": false, "snippet": "<alphabetical_sorted>\nAlexDunhill\nRichardAlexander\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 93, "reward": 1.0, "gate": 1.0, "len": 57, "clipped": false, "snippet": "<alphabetical_sorted>\nStefanIvanov\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 94, "reward": 0.5, "gate": 1.0, "len": 55, "clipped": false, "snippet": "<alphabetical_sorted>\nKiyotoYabe\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 95, "reward": 1.0, "gate": 1.0, "len": 58, "clipped": false, "snippet": "<alphabetical_sorted>\nMichaelCzerny\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 96, "reward": 0.08127654632303914, "gate": 1.0, "len": 82, "clipped": false, "snippet": "<alphabetical_sorted>\nKokiTerao\nTohruNagao\nTetsuyaHashimoto\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 97, "reward": 0.5, "gate": 1.0, "len": 76, "clipped": false, "snippet": "<alphabetical_sorted>\nLarsGhys\nLucaEgoriti\nStefBoeckx\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 98, "reward": 0.02365044290627876, "gate": 1.0, "len": 96, "clipped": false, "snippet": "<alphabetical_sorted>\nDannyKrizanc\nEvangelosKranakis\nKonstantinosGeorgiou\n</alphabetical_sorted>"}
+{"adapter": "base", "i": 99, "reward": 1.0, "gate": 1.0, "len": 59, "clipped": false, "snippet": "<alphabetical_sorted>\nManabuHagiwara\n</alphabetical_sorted>"}

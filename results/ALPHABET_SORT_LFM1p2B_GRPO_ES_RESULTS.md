@@ -166,5 +166,13 @@ only difference is **direction**, which is exactly what the shuffle edge isolate
 - **Reproduce:** `python run.py --config configs/es_alphabet_sort_lfm1p2b.toml --seed 0`
 
 _Caveat: `es_lr` was not per-cell re-tuned — this is the countdown-winner recipe transplanted
-directly, and it reproduced parity at 3 seeds. KL was not computed in this eval mode (reported 0);
-the countdown cell showed the same clean small-KL policy move._
+directly, and it reproduced parity at 3 seeds._
+
+**KL-to-base — added 2026-07-03 (gap #5).** The 3-seed sweep ran eval with KL disabled
+(`kl_to_base` = 0). Re-ran the seed-0 held-out eval with `--kl` at the pre-registered
+checkpoints; greedy is deterministic so **reward reproduced this doc exactly** (base 0.5034,
+GRPO +0.1002, ES +0.0722), so KL is measured on the same completions. k3, token-weighted over
+both slices: **GRPO ckpt-300 = 0.0122, ES ckpt-33 = 0.0130** (per-slice GRPO 0.0123/0.0121,
+ES 0.0105/0.0156; mean_len ~75 both). The two arms make a **comparable, clean small-KL policy
+move** at reward parity — no big-move/small-move split (that split is the *gated*-cell
+signature; see `results/DIAGNOSTICS_KL_COMPUTE.md` for the all-6-cell KL table).

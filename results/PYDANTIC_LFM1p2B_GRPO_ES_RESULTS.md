@@ -161,7 +161,7 @@ arms. Full debugging trail in `PYDANTIC_ES_DEBUGGING.md` (§7) and `PYDANTIC_ES_
 | Train prompts | 256 unique per seed = `shuffle(seed)[0:256]` |
 | Held-out | `[500:600]` = 100 prompts, disjoint from train (500 ≥ 256) |
 | Base anchor | reward **0.4421**, exact-match **0.070** (same slice) |
-| Decode (eval) | greedy, temp 0.8, max_new 1024, max_prompt 2048; n=100 paired |
+| Decode (eval) | greedy (do_sample off — the configured temp 0.8 is inert under greedy decode), max_new 1024, max_prompt 2048; n=100 paired |
 | Seeds | 0, 1, 2 |
 | Hardware | 1× RTX 5090 (32 GB), env `FoMo-RL` |
 
