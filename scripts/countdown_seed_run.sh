@@ -3,7 +3,7 @@
 # disjoint-slice (100:200) evals needed to pool to n=200. Reproduces the EXACT
 # seed-0/seed-1 protocol so a 3rd (or 4th) seed is apples-to-apples:
 #   GRPO : configs/grpo_countdown.toml  (512 samples, lr 3e-5, beta 0.02)  -> ckpt curve 64..512
-#   ES   : configs/es_countdown_v2.toml --es-lr 1e-4  (greedy fitness, pop64/eb16/mb12, 44 steps)
+#   ES   : configs/es_countdown_v3.toml  (greedy fitness + lr 1e-4 baked in, pop64/eb16/mb12, 44 steps)
 # mb=12 keeps the GPU fed (power lever; ~21 GB worst-case, safe w/ expandable_segments).
 #
 #   bash scripts/countdown_seed_run.sh 2          # one seed, both arms + disjoint evals

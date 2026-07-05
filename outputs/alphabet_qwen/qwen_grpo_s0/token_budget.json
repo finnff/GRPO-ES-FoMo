@@ -1,0 +1,10 @@
+{
+  "num_tokens": 402846.0,
+  "global_step": 500,
+  "train_runtime": 2044.347,
+  "mean_step_time": 4.064759108160739,
+  "tokens_per_second": 197.0536313062313,
+  "peak_vram_bytes": 6102567936,
+  "warm_start_tokens": null,
+  "source": "trl_logs"
+}

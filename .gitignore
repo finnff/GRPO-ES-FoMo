@@ -32,8 +32,18 @@ htmlcov/
 # =========================
 # Machine Learning & Outputs
 # =========================
-# Training outputs
-outputs/
+# Training outputs — publish only lightweight eval/diagnostic JSON.
+# No weights, optimizer state, checkpoints, or multi-MB per-sample dumps.
+# NOTE: .gitignore has no inline comments — keep each pattern on its own line.
+outputs/**
+# re-descend into dirs (required before any nested file can be re-included)
+!outputs/**/
+!outputs/**/*.json
+!outputs/**/*.jsonl
+# ...but never the heavy per-sample dumps or any checkpoint internals
+# (weights, 19MB tokenizer.json, trainer_state.json)
+outputs/**/inspect.jsonl
+outputs/**/checkpoint-*/**
 
 # Model weights, states, and optimizers
 *.safetensors
@@ -60,4 +70,16 @@ outputs/
 # Quarto and markdown rendering cache
 .quarto/
 *_files/
+
+# =========================
+# Internal working notes — not part of the public release
+# =========================
+# (root scratch: *_TODO, PRIORITIES_*, SKELETON_*, STATE_*, PYDANTIC_ES_*, etc.)
+/*_TODO.md
+/PRIORITIES_*.md
+/SKELETON_*.md
+/STATE_*.md
+/PYDANTIC_ES_*.md
+/PYDANTIC_ASCII_MODEL_OVERVIEW.md
+/ROUGH_SKELETON.tex
 

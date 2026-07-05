@@ -17,6 +17,35 @@ per arm is pinned in **§ Best so far**.
 | Decode (eval) | greedy, max_completion 512, chat_template on (train==eval); base re-scored in-call → every Δ is paired |
 | Hardware | 1× RTX 5090 (32 GB), env `FoMo-RL`; `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` |
 
+## Base-headroom across all 4 screening models (countdown)
+
+The base-headroom grid (report Appendix B) screened alphabet/ascii/pydantic/reverse on all four
+candidate models, but listed **countdown only in prose** ("base 0.355 LFM / 0.170 Qwen") because it is
+a local port, not a Prime env. The full 4-model countdown row (generated 2026-07-05; greedy,
+`eval_seed 999`, `--slice 0:100`, n=100, chat-template on, base re-scored in-call) closes that gap:
+
+| Model | reward | exact | mean_len | clip | cap | headroom verdict |
+|---|---|---|---|---|---|---|
+| LFM-350M | 0.068 | 0.03 | 37 | 0% | 512 | **floored** — emits ~37-tok non-answers → kills both optimizers |
+| **LFM-1.2B** | **0.355** | **0.27** | 1088 | 65% | 512 | off-floor, below ceiling → **selected (this cell)** |
+| Qwen-0.8B | 0.170 | 0.12 | 1925 | 77% | 1024 | off-floor but clip-starved → selected (foil cell) |
+| Qwen-2B | 0.428 | 0.33 | 1854 | 60% | 1024 | best headroom of the four → never trained (GPU budget) |
+
+Grid-format row (matches Appendix B `rew / .exact`): `countdown  0.07/.03  0.35/.27  0.17/.12  0.43/.33`.
+
+- **Cap is matched within family, not across the row:** LFM cells use the 512 cap, Qwen cells the 1024
+  cap. Qwen is verbose (mean_len ~1.9k) and the 512 cap clips ~97% of its completions, freezing the
+  Qwen-0.8B base at 0.106 (1024 lifts it to 0.170). Reporting each family at its own paper cap is the
+  same protocol used for the two *trained* countdown cells — this row is not apples-to-apples across
+  families, and neither is the rest of the grid (see the pydantic-filter / Qwen-clip caveats there).
+- **The row reproduces the grid's selection logic:** the two trained countdown cells are exactly the two
+  that sit off-floor-but-below-ceiling (LFM-1.2B 0.355, Qwen-0.8B 0.170); LFM-350M is floored (like its
+  ascii 0.02/.00) and Qwen-2B has the most headroom of the four (like its alphabet 0.65 / pydantic 0.66)
+  but was never trained.
+- Artifacts: `outputs/base_eval_grid/countdown/{lfm350m,lfm1.2b_validate,qwen2b}.json` (+`.persample.jsonl`);
+  Qwen-0.8B from `outputs/qwen_countdown_sweep/base_probe_1024.json`. The LFM-1.2B re-run reproduced the
+  pinned base **exactly** (0.3546 / 0.270), validating the protocol.
+
 ## Prior context (before this tuning pass)
 
 - **Seed-0 exploratory (256-step GRPO / pop16·eb8·48-step ES):** GRPO **Δ+0.229** (t=3.38, exact→0.46, KL 0.0044);
@@ -52,7 +81,7 @@ both confirming earlier diagnoses:
 2. **Greedy fitness** (free lever): the decisive one. It aligns the ES fitness objective with the greedy held-out
    metric and makes antithetic pairs deterministic (pure perturbation signal, variance killed). It turned a
    **slice-fragile** sampled-fitness gain (var#1: +0.135 on slice 0:100 but +0.013 ns out-of-sample → +0.074 ns
-   pooled) into a **robust** one (v3: p<.001 on *both* slices). θ_dev stayed off the cap (12.6 < 13.46) = in-window.
+   pooled) into a **robust** one (v3: p<.01 on each slice, p<.001 pooled n=200). θ_dev stayed off the cap (12.6 < 13.46) = in-window.
 
 _Checkpoint-selection note: the pre-registered ckpts are GRPO=448, ES=final (chosen on seeds 0/1). The per-seed
 slice-0:100 **peak wanders** (GRPO seed 2 peaked at ckpt-256 +0.228; ES peak is sometimes ckpt-22) = checkpoint-

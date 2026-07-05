@@ -1,0 +1,4 @@
+{"step": 1, "fitness_mean": 0.7080078125, "fitness_best": 0.84375, "mean_len": 593.8125, "empty_frac": 0.3828125, "tokens": 30490, "theta_dev": 1.3548913816428776, "step_time": 14.880740084015997}
+{"step": 2, "fitness_mean": 0.6962890625, "fitness_best": 0.859375, "mean_len": 658.7109375, "empty_frac": 0.2890625, "tokens": 63172, "theta_dev": 1.6984230233683573, "step_time": 14.627637756988406}
+{"step": 3, "fitness_mean": 0.7314453125, "fitness_best": 1.0, "mean_len": 591.2578125, "empty_frac": 0.3671875, "tokens": 92318, "theta_dev": 2.2311121460258865, "step_time": 14.651122926006792}
+{"step": 4, "fitness_mean": 0.73046875, "fitness_best": 0.921875, "mean_len": 584.203125, "empty_frac": 0.3828125, "tokens": 121509, "theta_dev": 2.44957277334197, "step_time": 14.635973519005347}

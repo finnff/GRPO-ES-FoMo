@@ -159,6 +159,13 @@ degenerate rollouts.)
 - **Reproduce:** `python run.py --config configs/es_alphabet_sort_qwen0p8b.toml --seed 0`
 
 _Caveat: `es_lr` was not per-cell re-tuned — this is the countdown-winner recipe transplanted directly
-(identical to the LFM alphabet cell), and it reproduced parity at 3 seeds on a different model family.
-KL was not computed in this eval mode (reported 0); the pattern matches the LFM/countdown clean
-small-KL policy move._
+(identical to the LFM alphabet cell), and it reproduced parity at 3 seeds on a different model family._
+
+**KL-to-base — added 2026-07-03 (gap #5).** The sweep ran eval with KL disabled (`kl_to_base` = 0).
+Re-ran the seed-0 held-out eval with `--kl` at the pre-registered checkpoints; greedy is deterministic
+so **reward reproduced this doc exactly** (base 0.4473, GRPO +0.1297, ES +0.1333), so KL is measured on
+the same completions. k3, token-weighted over both slices: **GRPO ckpt-300 = 0.0149, ES ckpt-11 =
+0.0073** (per-slice GRPO 0.0162/0.0136, ES 0.0070/0.0076; mean_len ~75 both). **ES reaches parity
+reward for ~half the policy drift** (KL 0.49× GRPO) — the dense-cell mirror of the gated cells, where it
+is GRPO whose larger KL buys the extra exact-match. See `results/DIAGNOSTICS_KL_COMPUTE.md` for the
+all-6-cell KL table.

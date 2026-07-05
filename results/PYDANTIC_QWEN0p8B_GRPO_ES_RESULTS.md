@@ -7,7 +7,9 @@ reward gain at the pre-registered peak (79% at final)** — GRPO clearly wins th
 are decisive per-seed (ES seed-t=148, GRPO seed-t=42), the ES gain is astonishingly tight across seeds
 (±0.004 at the peak), and the single-seed 73% from the seed-0 pilot **reproduces exactly at 3 seeds**.
 Validated with **3 seeds** on a single FIXED held-out window (`data_seed` pinned ⇒ same 100 eval
-prompts across seeds, per-sample-aligned). All runs logged to **trackio** (`finnff/trackio`).
+prompts across seeds, per-sample-aligned) **+ a shuffle control** (2026-07-03) proving the gain is
+**selection, not movement** (edge **+0.370, t=8.44**; movement-only null negative). All runs logged to
+**trackio** (`finnff/trackio`).
 
 ## Setup
 
@@ -135,14 +137,45 @@ completion cap × 128-member population × eb16** makes ES the compute-heavy leg
 both methods ≈ **22h 45m**, no crashes (clean single-segment runs, `seeds12_driver.sh` resume path
 unused).
 
+## Shuffle control (selection vs movement) — added 2026-07-03, PASSES decisively
+
+`--es-shuffle-fitness` permutes the per-pair antithetic advantages across noise vectors ⇒ **same
+trust-capped step magnitude, random direction, no fitness selection**. A cheap **pop-16** null was
+trained to the real run's peak θ_dev (real ckpt-36 = **8.2**), and base + real ckpt-36 + the θ-matched
+null were scored in **one joint eval** on the **pinned headline slice** (`PYDANTIC_DIFFICULTY_KEEP_FILE`
+set ⇒ base **0.2717**, identical 100 prompts as the 3-seed results; real ckpt-36 reproduces **+0.3529**,
+exactly the seed-0 headline). Per-prompt paired edge = real − null:
+
+| null ckpt | θ_dev | null Δ (movement-only) | edge = real − null (paired) |
+|---|---|---|---|
+| checkpoint-7 | 7.69 | −0.068 | +0.421 (t=9.64, p=7e-16) |
+| **checkpoint-8** | **8.08** (≈real peak 8.2) | **−0.017** | **+0.370 (t=8.44, p=3e-13)** |
+| checkpoint-9 | 8.71 | −0.015 | +0.368 (t=8.75, p=6e-14) |
+
+**The entire +0.353 gain is selection.** Movement alone (θ-matched, random direction) is **negative to
+flat** across the whole θ_dev sweep (−0.068 → −0.015). The **selection edge = +0.370 (t=8.44)** is the
+**largest of the six cells** (pydantic-LFM +0.148 / alphabet-LFM +0.100 / alphabet-Qwen +0.172 /
+countdown-LFM +0.138 / countdown-Qwen +0.065 ns) — simply because this cell's real gain is the largest.
+Robust to slice: the edge is **+0.402 (t=9.65)** re-evaluated on the unpinned fuller winnable set
+(base 0.2215). Method note: the pop-16 null is a validated cheap proxy for a pop-64 null (calibrated
+against the pydantic-LFM pop-64 edge); nulls are ~pop-invariant because they are random-direction steps
+at the trust-capped magnitude.
+
+**Movement-magnitude check.** The null reaches θ_dev 7.7–8.7 (spanning and exceeding the real peak 8.2)
+yet delivers **negative** held-out — more movement, no benefit. It is *which direction* ES steps,
+chosen by greedy fitness ranking, that produces the effect. Artifacts:
+`outputs/qwen_pydantic_sweep/es_pydantic_eb16_full_s0_shuf_pop16/` (train + history w/ θ_dev),
+joint eval `scratchpad/pydantic_keepfile_eval.sh` → `keepfile_pydantic_persample.jsonl`, edge
+`scratchpad/joint_edge.py`.
+
 ## Open items / caveats
 
-1. **No shuffle (movement-vs-selection) control for this cell yet.** The LFM-pydantic and both
-   alphabet cells carry a `--es-shuffle-fitness` control proving the gain is *selection*, not
-   same-norm movement. Qwen-pydantic does **not** have one run. Given the tiny KL (~0.01) and clean
-   monotonic climb it is very likely selection-driven (and the sister LFM-pydantic shuffle passed with
-   edge +0.127), but this is **unverified** for qwen-pydantic — a ~10 h follow-up if the poster needs
-   it symmetric with the other cells.
+1. **Shuffle (movement-vs-selection) control — DONE (2026-07-03), passes decisively.** See the section
+   above. Edge **+0.370 (t=8.44, p=3e-13, n=100)** on the pinned headline slice; movement-only null is
+   **negative** across the whole θ_dev sweep. The gain is selection, not same-magnitude drift — same
+   kill-shot as the sister cells (this cell's edge is the *largest* of the six because its real gain is
+   the largest). Cheap pop-16 θ-matched null; result robust to slice (+0.402 on the unpinned winnable
+   set). This resolves gap #7 for this cell.
 2. **The LFM-36% vs Qwen-73% comparison still has a recipe confound.** The LFM-pydantic 36% cell was
    run with **pop16 + sampled fitness**; this Qwen cell uses **pop64 + greedy-fitness**. So "Qwen 73%
    > LFM 36% on the same task" mixes *model* and *ES recipe*. Resolving it (rerun LFM-pydantic with the
