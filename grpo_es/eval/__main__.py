@@ -89,6 +89,14 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also estimate KL(adapter‖base) over the eval completions",
     )
+    p.add_argument(
+        "--engine",
+        choices=("hf", "vllm"),
+        default="hf",
+        help="generation engine; vllm = fast opt-in path (one engine serves "
+        "base + all adapters via LoRA requests, no --kl, numbers NOT "
+        "comparable to hf-engine evals — needs the vLLM env)",
+    )
     p.add_argument("--json", default=None, metavar="OUT.json")
     p.add_argument(
         "--per-sample",
@@ -101,6 +109,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("-v", "--verbose", action="store_true")
     return p
+
+
+def _adapter_rank(adapter: str) -> int:
+    """LoRA r from the adapter's config — vLLM pre-sizes its LoRA slots and
+    rejects adapters above max_lora_rank."""
+    try:
+        return int(json.loads((Path(adapter) / "adapter_config.json").read_text())["r"])
+    except Exception:
+        return 16
 
 
 def _resolve_decode(args, spec) -> DecodeParams:
@@ -210,9 +227,39 @@ def main(argv: list[str] | None = None) -> int:
 
     tok = load_tokenizer(model_id)
     dataset = apply_chat_template(dataset, tok, args.chat_template)
+
+    vllm_engine = None
+    if args.engine == "vllm":
+        if args.kl:
+            raise SystemExit(
+                "--kl needs the HF engine: KL-to-base teacher-forces the exact "
+                "generated ids adapter-on/off through the HF model (eval/kl.py). "
+                "Drop --kl or --engine vllm."
+            )
+        from grpo_es.vllm_backend import VllmEngine
+
+        real_adapters = [a for a in adapters if a != "base"]
+        print(
+            "⚠ vLLM eval — numbers are NOT comparable to hf-engine evals "
+            "(different generation numerics); use one engine per comparison"
+        )
+        vllm_engine = VllmEngine(
+            model_id,
+            tok,
+            seed=args.seed,
+            gpu_memory_utilization=0.85,
+            max_model_len=decode.max_prompt + decode.max_new,
+            enable_lora=bool(real_adapters),
+            max_loras=4,
+            max_lora_rank=max(
+                [16, *(_adapter_rank(a) for a in real_adapters)]
+            ),
+        )
+
     print(
         f"task={spec.name} model={model_id} holdout={len(dataset)} "
-        f"decode={decode.label()} chat_template={args.chat_template} max_new={decode.max_new}"
+        f"decode={decode.label()} chat_template={args.chat_template} "
+        f"max_new={decode.max_new} engine={args.engine}"
     )
     label = spec.metric_label
     print(
@@ -231,6 +278,7 @@ def main(argv: list[str] | None = None) -> int:
             decode,
             seed=args.seed,
             want_kl=args.kl,
+            vllm_engine=vllm_engine,
         )
         results.append(result)
         m = result.metrics
@@ -258,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.per_sample:
         _write_per_sample(args.per_sample, results)
 
+    if vllm_engine is not None:
+        vllm_engine.shutdown()
     return 0
 
 

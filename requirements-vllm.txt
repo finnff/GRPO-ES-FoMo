@@ -1,0 +1,10 @@
+# Optional vLLM backend for --use-vllm (see GRPO_ES_ARCHITECTURE.md §5).
+# Installed into a CLONE of the training env, never the env of record —
+# vLLM re-pins torch and transformers to its own builds (0.24 installed
+# torch 2.11+cu130 / transformers 5.13 over the clone's 2.12 / 5.11).
+#
+# Why >=0.24 despite trl 1.5.1 declaring vllm<=0.18: vllm 0.18 pins
+# transformers 4.x, which does not know the qwen3_5 architecture — the repo's
+# default model can then not be loaded HF-side at all (verified 2026-07-10).
+# 0.24 targets transformers v5 and serves Qwen3.5 + LFM2.5 natively.
+vllm>=0.24

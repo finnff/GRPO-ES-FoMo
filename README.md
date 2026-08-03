@@ -32,6 +32,25 @@ two-step install lands on the known-good pairing (`datasets` 4.6.x). Details in
 
 Optional: `pip install -r requirements-trackio.txt` for the `--trackio` metrics dashboard.
 
+### Optional: vLLM speed path (`--use-vllm`)
+
+Post-paper opt-in that routes rollout generation through vLLM (TRL-native colocate for GRPO,
+multi-LoRA member serving for ES; 3.7–6.1× generation throughput on the 5090). It lives in a
+**clone** of the training env because vLLM re-pins torch/transformers — never install vllm into
+`FoMo-RL` itself:
+
+```bash
+./scripts/setup_vllm_env.sh          # clones FoMo-RL -> FoMo-RL-vllm, installs vllm
+conda activate FoMo-RL-vllm
+python scripts/vllm_smoke.py         # compat/throughput gate (findings in its docstring)
+python run.py --config configs/es_pydantic_adherence_vllm.toml --seed 0
+```
+
+Plain HF `generate` stays the path of record: vLLM numerics differ, so never mix HF-run and
+vLLM-run seeds in one comparison (`run_config.json` records `use_vllm`). Held-out eval stays on
+the HF engine by default; `python -m grpo_es.eval --engine vllm` exists for quick no-KL sweeps.
+Rationale and mechanics: GRPO_ES_ARCHITECTURE.md §5.
+
 ### Other accelerators
 
 The GPU code path is vendor-agnostic. PyTorch-ROCm exposes **AMD** GPUs through the

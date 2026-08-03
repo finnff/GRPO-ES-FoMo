@@ -116,6 +116,23 @@ class RunConfig:
     # direction (severs fitness->direction). Isolates whether selection, not mere
     # same-norm movement, drives any held-out gain. Never use for a real run.
 
+    # vLLM backend (opt-in, default OFF — plain HF generate is the path of
+    # record; the paper's numbers were produced without an inference engine and
+    # vLLM's kernels shift generation numerics, so never compare an HF-run seed
+    # against a vLLM-run seed). GRPO routes through TRL's native vllm support;
+    # ES swaps the grouped-bmm population hook for vLLM multi-LoRA serving
+    # (each member materialized as a real PEFT adapter). Needs the vllm env —
+    # see requirements-vllm.txt / scripts/setup_vllm_env.sh.
+    use_vllm: bool = False  # route rollout generation through vLLM
+    vllm_mode: str = "colocate"  # "colocate" (in-process) | "server" (GRPO leg only)
+    vllm_gpu_memory_utilization: float = -1.0  # -1 = auto: 0.3 (GRPO), 0.85 (ES)
+    vllm_max_model_len: int = 0  # 0 = auto: max_prompt_length + max_completion_length
+    vllm_model_impl: str = "vllm"  # "vllm" | "transformers" (arch-support escape hatch)
+    vllm_enforce_eager: bool = False  # skip CUDA graphs (debug/VRAM escape hatch)
+    vllm_enable_sleep_mode: bool = False  # GRPO colocate: sleep engine during backward
+    es_vllm_max_loras: int = 16  # ES: adapter slots = members per submission wave
+    es_vllm_scratch: str = ""  # ES: adapter scratch dir; "" = /dev/shm (fallback output_dir)
+
     # Logging.
     verbose: bool = False
     logging_steps: int = 1
@@ -135,6 +152,33 @@ class RunConfig:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(self.to_dict(), indent=2) + "\n")
+
+
+def resolve_vllm_defaults(cfg: RunConfig) -> None:
+    """Resolve the vLLM auto sentinels in place; no-op when ``use_vllm`` is off.
+
+    Runs at the top of each method leg (before the config is saved) so
+    ``run_config.json`` records the real numbers, not the sentinels — the same
+    contract as ``resolve_es_scale``. Fails fast with a pointer at the setup
+    script when vllm isn't installed, instead of an ImportError mid-startup.
+    """
+    if not cfg.use_vllm:
+        return
+    import importlib.util
+
+    if importlib.util.find_spec("vllm") is None:
+        raise RuntimeError(
+            "--use-vllm needs the vllm package, which is not installed in this "
+            "environment. Use the vLLM env (scripts/setup_vllm_env.sh, "
+            "requirements-vllm.txt) or drop --use-vllm for the plain HF path."
+        )
+    if cfg.vllm_gpu_memory_utilization < 0:
+        # GRPO colocate shares the card with the TRL trainer (TRL's own
+        # default); the ES leg keeps its HF model on CPU, so the engine can
+        # claim most of the card for KV cache.
+        cfg.vllm_gpu_memory_utilization = 0.3 if cfg.method == "grpo" else 0.85
+    if cfg.vllm_max_model_len <= 0:
+        cfg.vllm_max_model_len = cfg.max_prompt_length + cfg.max_completion_length
 
 
 def _current_git_commit() -> str | None:
@@ -323,6 +367,49 @@ def _build_parser() -> argparse.ArgumentParser:
         help="DIAGNOSTIC null control: permute each step's antithetic advantages "
         "across noise vectors (same step magnitude, random direction) to test "
         "whether ES selection, not mere same-norm movement, drives any gain",
+    )
+
+    flag(
+        "--use-vllm",
+        help="route rollout generation through vLLM (opt-in; HF generate is the "
+        "path of record — vLLM numerics are NOT comparable to HF-run seeds)",
+    )
+    opt("--vllm-mode", default=d.vllm_mode, choices=("colocate", "server"))
+    opt(
+        "--vllm-gpu-memory-utilization",
+        default=d.vllm_gpu_memory_utilization,
+        type=float,
+        help="fraction of VRAM the vLLM engine claims; -1 auto: 0.3 (GRPO), 0.85 (ES)",
+    )
+    opt(
+        "--vllm-max-model-len",
+        default=d.vllm_max_model_len,
+        type=int,
+        help="engine context length; 0 auto: max_prompt_length + max_completion_length",
+    )
+    opt(
+        "--vllm-model-impl",
+        default=d.vllm_model_impl,
+        choices=("vllm", "transformers"),
+        help="vLLM model implementation; 'transformers' is the arch-support escape hatch",
+    )
+    flag("--vllm-enforce-eager", help="disable CUDA graphs in the vLLM engine")
+    flag(
+        "--vllm-enable-sleep-mode",
+        help="GRPO colocate: sleep the vLLM engine during the train phase",
+    )
+    opt(
+        "--es-vllm-max-loras",
+        default=d.es_vllm_max_loras,
+        type=int,
+        help="ES: member adapters per vLLM submission wave (replaces "
+        "es_member_batch as the throughput lever under vLLM)",
+    )
+    opt(
+        "--es-vllm-scratch",
+        default=d.es_vllm_scratch,
+        help="ES: dir for materialized member adapters; '' = /dev/shm "
+        "(fallback <output_dir>/.vllm_adapters)",
     )
 
     flag("-v", "--verbose")

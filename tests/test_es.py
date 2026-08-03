@@ -3,17 +3,29 @@
 Everything here runs on CPU through a real (tiny) PEFT model — the engine
 walks genuine ``lora.Linear`` layers, so a hand-rolled stub would test the
 wrong thing. No model download, no GPU; the end-to-end ES path is exercised
-by ``configs/smoke_es.toml`` on real hardware instead.
+by ``configs/smoke_es.toml`` on real hardware instead. The vLLM fitness path
+is covered up to (not including) the engine itself: adapter materialization
+round-trips through real PEFT, and ``_score_population_vllm`` runs against a
+stub engine — no vllm install needed.
 """
 
 import json
+import sys
+import types
+from pathlib import Path
 
 import pytest
 import torch
-from peft import LoraConfig, get_peft_model
+from peft import LoraConfig, PeftModel, get_peft_model
 
 from grpo_es.config.run_config import RunConfig
-from grpo_es.methods.es import ESEngine, _warm_start_tokens, centered_ranks, resolve_es_scale
+from grpo_es.methods.es import (
+    ESEngine,
+    _score_population_vllm,
+    _warm_start_tokens,
+    centered_ranks,
+    resolve_es_scale,
+)
 
 _K = 3  # prompts per member in the forward tests
 
@@ -172,6 +184,100 @@ def test_warm_start_tokens_found_next_to_or_above_the_adapter(tmp_path):
     assert _warm_start_tokens(str(ckpt)) == 123
     (ckpt / "token_budget.json").write_text(json.dumps({"num_tokens": 7}))
     assert _warm_start_tokens(str(ckpt)) == 7  # adapter dir wins over parent
+
+
+@pytest.mark.parametrize("sign", [1.0, -1.0])
+def test_materialize_member_matches_hook_forward(tmp_path, sign):
+    """The vLLM-path keystone: a materialized member adapter, loaded back
+    through real PEFT, must produce exactly what the population hook overlays
+    for the same (ε, sign) — same math, expressed as data instead of a hook.
+    Pins PEFT key naming + the fp32 arithmetic before vLLM ever runs."""
+    model = _tiny_peft()
+    engine = ESEngine(model, sigma=0.1, lr=0.5, seed=0)
+    noise = engine.sample_noise(step=0, pairs=2)
+    x = torch.randn(len(noise) * _K, 5, 4)
+
+    with engine.population(noise, sign):
+        batched = model(x)
+
+    for j, eps in enumerate(noise):
+        adapter_dir = engine.materialize_member(eps, sign, tmp_path / f"m{j}")
+        assert (adapter_dir / "adapter_model.safetensors").exists()
+        assert (adapter_dir / "adapter_config.json").exists()
+        torch.manual_seed(0)  # fresh base with the same weights as _tiny_peft's
+        loaded = PeftModel.from_pretrained(_Tiny(), str(adapter_dir))
+        manual = loaded(x[j * _K : (j + 1) * _K])
+        assert torch.allclose(batched[j * _K : (j + 1) * _K], manual, atol=1e-6)
+    # Materialization must never touch the live module.
+    assert torch.equal(engine.params[0], engine.master[0])
+
+
+def test_score_population_vllm_interleaves_and_cleans_up(tmp_path, monkeypatch):
+    """vLLM-path twin of the HF-path test below: same call layout, same
+    interleaved fitness contract, plus the adapter-dir lifecycle (present
+    during generate, gone after) and never-reused monotone lora ids — all
+    against a stub engine, so it runs without vllm installed."""
+    fake_mod = types.ModuleType("vllm.lora.request")
+
+    class FakeLoRARequest:
+        def __init__(self, name, lora_int_id, path):
+            self.lora_name, self.lora_int_id, self.lora_path = name, lora_int_id, path
+
+    fake_mod.LoRARequest = FakeLoRARequest
+    monkeypatch.setitem(sys.modules, "vllm", types.ModuleType("vllm"))
+    monkeypatch.setitem(sys.modules, "vllm.lora", types.ModuleType("vllm.lora"))
+    monkeypatch.setitem(sys.modules, "vllm.lora.request", fake_mod)
+
+    from grpo_es.eval.runner import Generation
+
+    engine = _engine()
+    noise = engine.sample_noise(step=0, pairs=2)
+    prompts = ["p1", "p2"]
+    calls = []
+
+    class FakeVllmEngine:
+        def __init__(self):
+            self._id = 0
+
+        def next_lora_id(self):
+            self._id += 1
+            return self._id
+
+        def generate(self, chunk_prompts, decode, *, seeds, lora_requests):
+            calls.append([r.lora_int_id for r in lora_requests])
+            assert len(seeds) == len(chunk_prompts) == len(lora_requests)
+            for req in lora_requests:  # adapters must exist while serving
+                assert (Path(req.lora_path) / "adapter_model.safetensors").exists()
+            return Generation(
+                completions=[str(len(calls) - 1)] * len(chunk_prompts),
+                clipped=[False] * len(chunk_prompts),
+                tokens=5,
+            )
+
+    fits, lengths, tokens = _score_population_vllm(
+        engine,
+        FakeVllmEngine(),
+        noise,
+        prompts,
+        columns={},
+        fitness=lambda prompts, completions, columns: float(completions[0]),
+        decode=None,
+        gen_seed=0,
+        wave=1,
+        scratch=tmp_path,
+    )
+
+    # Call order +0, +1, -0, -1 re-interleaved per pair — the HF-path contract.
+    assert fits == [0.0, 2.0, 1.0, 3.0]
+    assert tokens == 4 * 5
+    assert len(lengths) == 4 * 2
+    # Within a call an id repeats once per prompt row; across calls ids must
+    # be strictly increasing and never reused (vLLM caches adapters by id).
+    per_call_ids = [sorted(set(call)) for call in calls]
+    flat_ids = [i for ids in per_call_ids for i in ids]
+    assert flat_ids == sorted(flat_ids)
+    assert len(flat_ids) == len(set(flat_ids))
+    assert not any(tmp_path.iterdir())  # every wave's adapter dirs removed
 
 
 def test_score_population_interleaves_passes_and_aggregates(monkeypatch):

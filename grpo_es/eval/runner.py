@@ -96,12 +96,22 @@ def _model_class(model_id: str) -> type:
     return AutoModelForCausalLM
 
 
-def load_model(model_id: str, adapter: str = "base") -> PreTrainedModel:
+def load_model(
+    model_id: str, adapter: str = "base", device: str | None = None
+) -> PreTrainedModel:
     """Base model on a GPU (bf16) when available, else cpu (fp32), optionally
     with a LoRA adapter on top. "GPU" is NVIDIA CUDA or AMD ROCm alike — both
     ride the same ``torch.cuda`` path. CPU is a correctness fallback, not a
-    fast path: bf16 generation is poorly supported on CPU, so it uses fp32."""
-    device, dtype = accel.device_and_dtype()
+    fast path: bf16 generation is poorly supported on CPU, so it uses fp32.
+
+    ``device`` overrides the auto pick (same dtype pairing rule). The ES-vLLM
+    path uses ``device="cpu"``: its HF model only does parameter bookkeeping
+    and checkpoint saves — never a forward pass — so it stays off the GPU and
+    leaves the VRAM to the vLLM engine's KV cache."""
+    if device is None:
+        device, dtype = accel.device_and_dtype()
+    else:
+        dtype = torch.float32 if device == "cpu" else torch.bfloat16
     accel.log_active(f"load_model({model_id})")
     model = _model_class(model_id).from_pretrained(
         model_id, dtype=dtype, device_map=device
@@ -208,15 +218,38 @@ def evaluate_adapter(
     decode: DecodeParams,
     seed: int = 0,
     want_kl: bool = False,
+    vllm_engine=None,
 ) -> AdapterEval:
-    model = load_model(model_id, adapter)
+    """Score one adapter (or the bare base) on the eval slice.
+
+    ``vllm_engine`` (a ``grpo_es.vllm_backend.VllmEngine``, opt-in via
+    ``--engine vllm``) swaps HF generation for vLLM LoRA serving: one shared
+    engine scores base + N adapters without N model reloads. Numbers are NOT
+    comparable to HF-engine evals, and KL is unavailable on that path — the
+    teacher-forcing in ``eval.kl`` is HF-only by design."""
     prompts = dataset["prompt"]
     is_base = adapter in ("", "base")
 
-    gen = generate(
-        model, tok, prompts, decode, seed=seed, want_sequences=want_kl and not is_base
-    )
-    kl = sequence_kl_to_base(model, tok, gen.sequences) if gen.sequences else None
+    if vllm_engine is not None:
+        if want_kl:
+            raise ValueError("KL-to-base needs the HF engine (drop --kl or --engine vllm)")
+        model = None
+        lora_requests = None
+        if not is_base:
+            from vllm.lora.request import LoRARequest
+
+            req = LoRARequest(adapter, vllm_engine.next_lora_id(), adapter)
+            lora_requests = [req] * len(prompts)
+        gen = vllm_engine.generate(
+            prompts, decode, seeds=seed, lora_requests=lora_requests, progress=True
+        )
+        kl = None
+    else:
+        model = load_model(model_id, adapter)
+        gen = generate(
+            model, tok, prompts, decode, seed=seed, want_sequences=want_kl and not is_base
+        )
+        kl = sequence_kl_to_base(model, tok, gen.sequences) if gen.sequences else None
 
     extra = {
         col: dataset[col]
@@ -238,8 +271,9 @@ def evaluate_adapter(
         kl_to_base=kl,
     )
 
-    del model
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    if model is not None:
+        del model
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     return result

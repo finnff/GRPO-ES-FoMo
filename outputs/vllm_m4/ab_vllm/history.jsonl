@@ -1,0 +1,10 @@
+{"step": 1, "fitness_mean": 0.466444060701314, "fitness_best": 0.5531267215912643, "mean_len": 73.20703125, "empty_frac": 0.0, "tokens": 176693, "theta_dev": 1.4907747516344512, "step_time": 7.145842002995778}
+{"step": 2, "fitness_mean": 0.3867815017471513, "fitness_best": 0.4861169999032434, "mean_len": 70.54638671875, "empty_frac": 0.0, "tokens": 347406, "theta_dev": 1.9991815366594639, "step_time": 6.071990288008237}
+{"step": 3, "fitness_mean": 0.4817698744458189, "fitness_best": 0.5300847543227376, "mean_len": 75.67578125, "empty_frac": 0.0, "tokens": 523654, "theta_dev": 2.4760505842142697, "step_time": 6.158971918994212}
+{"step": 4, "fitness_mean": 0.5043786452502669, "fitness_best": 0.5285478646550312, "mean_len": 82.63134765625, "empty_frac": 0.0, "tokens": 707468, "theta_dev": 2.7533313590801844, "step_time": 6.370637098996667}
+{"step": 5, "fitness_mean": 0.4841692589343847, "fitness_best": 0.6050985121212501, "mean_len": 73.697265625, "empty_frac": 0.0, "tokens": 879542, "theta_dev": 2.984745999938086, "step_time": 5.774717615000554}
+{"step": 6, "fitness_mean": 0.6347407106967764, "fitness_best": 0.6423532270639635, "mean_len": 69.90283203125, "empty_frac": 0.0, "tokens": 1047860, "theta_dev": 3.134217369407906, "step_time": 5.687444380004308}
+{"step": 7, "fitness_mean": 0.4986651852979612, "fitness_best": 0.5677620138708823, "mean_len": 71.17138671875, "empty_frac": 0.0, "tokens": 1224100, "theta_dev": 3.5077907480869586, "step_time": 5.886280796999927}
+{"step": 8, "fitness_mean": 0.5853428582259198, "fitness_best": 0.5920873211688857, "mean_len": 72.22998046875, "empty_frac": 0.0, "tokens": 1398217, "theta_dev": 3.6455485364395415, "step_time": 6.145862559991656}
+{"step": 9, "fitness_mean": 0.4641780848716884, "fitness_best": 0.5552812151734026, "mean_len": 80.1337890625, "empty_frac": 0.0, "tokens": 1583058, "theta_dev": 3.899492499453241, "step_time": 6.327839926991146}
+{"step": 10, "fitness_mean": 0.6039079557454757, "fitness_best": 0.6674073707768433, "mean_len": 72.720703125, "empty_frac": 0.0, "tokens": 1754458, "theta_dev": 4.1206166004727125, "step_time": 5.8216495660017245}

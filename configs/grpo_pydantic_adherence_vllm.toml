@@ -1,0 +1,37 @@
+# grpo_pydantic_adherence.toml + vLLM rollouts — TRL's native colocate engine
+# (in-process vLLM sharing the GPU with the trainer; TRL re-syncs the policy by
+# merge-adapter -> push dense weights -> unmerge each round).
+#
+# ⚠ OPT-IN SPEED PATH, NOT THE PATH OF RECORD. vLLM rollout numerics differ
+# from the paper's plain-HF runs (TRL's importance-sampling correction guards
+# the objective, but the runs are not seed-comparable). Never mix HF-run and
+# vLLM-run seeds in one comparison. Needs the vLLM env: scripts/setup_vllm_env.sh.
+#
+#   PYDANTIC_DIFFICULTY_KEEP_FILE=outputs/pydantic_difficulty0_sha1.json \
+#     python run.py --config configs/grpo_pydantic_adherence_vllm.toml --seed 0
+#
+# Everything below the vLLM block is field-identical to
+# grpo_pydantic_adherence.toml (the matched-denominator P2 recipe).
+
+use_vllm = true
+# TRL colocate default: engine claims 0.3 of the card, trainer keeps the rest.
+vllm_gpu_memory_utilization = 0.3
+
+method = "grpo"
+task = "env:primeintellect/pydantic-adherence"
+model = "lfm2.5-1.2b"           # pyd x Qwen cell overrides with --model qwen3.5-0.8b
+
+max_samples = 500
+max_prompt_length = 2048
+max_completion_length = 1024
+
+num_generations = 16
+learning_rate = 1e-4
+per_device_train_batch_size = 2
+gradient_accumulation_steps = 8
+beta = 0.02
+
+chat_template = "on"
+use_trackio = true
+save_steps = 25
+output_dir = "outputs/grpo-pydantic-adherence-vllm"

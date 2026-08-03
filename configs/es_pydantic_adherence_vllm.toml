@@ -1,0 +1,46 @@
+# es_pydantic_adherence.toml + vLLM generation — the ES winner recipe with the
+# fitness rollouts served by vLLM multi-LoRA instead of the HF population hook.
+#
+# ⚠ OPT-IN SPEED PATH, NOT THE PATH OF RECORD. vLLM kernels shift generation
+# numerics vs the paper's plain-HF runs (bf16 punica LoRA vs the fp32 grouped-bmm
+# hook): within-step member RANKING — all ES needs — is preserved (one engine
+# scores every member), but absolute fitness/completions drift. Never mix
+# HF-run and vLLM-run seeds in one comparison; run_config.json's use_vllm field
+# marks the run. Needs the vLLM env: scripts/setup_vllm_env.sh.
+#
+#   PYDANTIC_DIFFICULTY_KEEP_FILE=outputs/pydantic_difficulty0_sha1.json \
+#     python run.py --config configs/es_pydantic_adherence_vllm.toml --seed 0
+#
+# Everything below the vLLM block is field-identical to es_pydantic_adherence.toml
+# (the tuned-greedy pop64 winner; see that file for the full recipe rationale).
+
+use_vllm = true
+# The HF PEFT model moves to CPU under vLLM (bookkeeping only), so the engine
+# can claim most of the card for KV cache.
+vllm_gpu_memory_utilization = 0.85
+# 128 members/step -> 8 waves of 16 adapters; this replaces es_member_batch
+# (ignored under vLLM) as the throughput lever.
+es_vllm_max_loras = 16
+
+method = "es"
+task = "env:primeintellect/pydantic-adherence"
+model = "lfm2.5-1.2b"           # pyd x Qwen cell overrides with --model qwen3.5-0.8b
+
+max_samples = 500
+max_prompt_length = 2048
+max_completion_length = 1024
+
+es_lr = 1e-4
+es_noise_ratio = 0.2
+es_trust_ratio = 1.0
+es_greedy_fitness = true
+
+es_population = 64
+es_eval_batch = 16
+es_member_batch = 8          # ignored under vLLM; kept for HF-path A/B parity
+es_steps = 44
+save_steps = 4
+
+chat_template = "on"
+use_trackio = true
+output_dir = "outputs/es-pydantic-adherence-vllm"

@@ -17,7 +17,7 @@ from transformers.trainer_callback import PrinterCallback, ProgressCallback
 from trl import GRPOConfig, GRPOTrainer
 
 from grpo_es import accel
-from grpo_es.config.run_config import RunConfig
+from grpo_es.config.run_config import RunConfig, resolve_vllm_defaults
 from grpo_es.inspect_dump import InspectDumper, make_inspect_reward_func
 from grpo_es.methods.callbacks import CompactMetricsCallback, InspectStepCallback
 from grpo_es.metrics.budget import extract_trl_token_budget
@@ -51,7 +51,24 @@ def _training_args(cfg: RunConfig) -> GRPOConfig:
     # fall back to fp32 on CPU. use_cpu is what transformers' own validator
     # points you at for the non-GPU case.
     on_gpu = accel.log_active("GRPO training")
+    # Opt-in vLLM rollouts, entirely TRL's own machinery (colocate: in-process
+    # engine, per-round merge_adapter -> push dense weights -> unmerge, so
+    # LoRA-on-conv models work too). Kwargs built only when the flag is set so
+    # the default-off path constructs a bit-identical GRPOConfig. TRL's
+    # importance-sampling correction stays at its default — it is exactly the
+    # guard against vLLM/HF logprob mismatch corrupting the objective.
+    vllm_kwargs: dict = {}
+    if cfg.use_vllm:
+        vllm_kwargs = dict(
+            use_vllm=True,
+            vllm_mode=cfg.vllm_mode,
+            vllm_model_impl=cfg.vllm_model_impl,
+            vllm_gpu_memory_utilization=cfg.vllm_gpu_memory_utilization,
+            vllm_max_model_length=cfg.vllm_max_model_len,
+            vllm_enable_sleep_mode=cfg.vllm_enable_sleep_mode,
+        )
     return GRPOConfig(
+        **vllm_kwargs,
         output_dir=cfg.output_dir,
         save_steps=cfg.save_steps,
         learning_rate=cfg.learning_rate,
@@ -98,6 +115,15 @@ def run_grpo(cfg: RunConfig) -> Path:
     if cfg.method != "grpo":
         raise ValueError(f"run_grpo called with method={cfg.method!r}")
     _check_generation_batching(cfg)
+    resolve_vllm_defaults(cfg)
+    if cfg.use_vllm:
+        logger.warning(
+            "vLLM rollouts (%s mode, gmu=%.2f) — generation numerics differ "
+            "from the paper's plain-HF runs; never mix HF-run and vLLM-run "
+            "seeds in one comparison",
+            cfg.vllm_mode,
+            cfg.vllm_gpu_memory_utilization,
+        )
 
     spec = get_task_spec(cfg.task)
     train_ds = build_dataset(

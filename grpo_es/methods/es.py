@@ -23,17 +23,22 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import random
+import shutil
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable, Iterator
+from typing import TYPE_CHECKING, Callable, Iterator
 
 import torch
-from peft import get_peft_model
+from peft import get_peft_model, get_peft_model_state_dict
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from grpo_es.config.run_config import RunConfig
+from grpo_es.config.run_config import RunConfig, resolve_vllm_defaults
+
+if TYPE_CHECKING:  # type hints only — vllm_backend stays a lazy runtime import
+    from grpo_es.vllm_backend import VllmEngine
 from grpo_es.eval.runner import DecodeParams, generate, load_model, load_tokenizer
 from grpo_es.inspect_dump import InspectDumper, build_records
 from grpo_es.metrics.budget import TokenBudgetLog
@@ -105,6 +110,15 @@ class ESEngine:
             self.params.append(module.lora_B["default"].weight)
         if not self.layers:
             raise ValueError("no LoRA layers to perturb (is PEFT attached?)")
+        # PEFT's on-disk name for each captured tensor, matched by storage
+        # pointer (state_dict values are detached views of the live params).
+        # ``materialize_member`` zips these against ``master`` to write real
+        # adapter dirs for the vLLM path without guessing PEFT's key format.
+        by_ptr = {
+            t.data_ptr(): key for key, t in get_peft_model_state_dict(model).items()
+        }
+        self.param_keys = [by_ptr[p.data_ptr()] for p in self.params]
+        self._peft_config = model.peft_config["default"]
         self.master = [p.detach().clone().float() for p in self.params]
         # Anchor for the trust region and the theta_dev diagnostic. For a
         # warm start this is the loaded adapter, not zero.
@@ -247,6 +261,27 @@ class ESEngine:
     def sync_live(self) -> None:
         for p, m in zip(self.params, self.master):
             p.copy_(m.to(p.dtype))
+
+    @torch.no_grad()
+    def materialize_member(
+        self, eps: list[torch.Tensor], sign: float, out_dir: Path
+    ) -> Path:
+        """Write member θ + sign·σ·ε as a real PEFT adapter dir — the on-disk
+        form (adapter_config.json + adapter_model.safetensors) that vLLM's
+        ``LoRARequest`` serves. The vLLM fitness path uses this instead of the
+        ``population`` hook: same math, expressed as data instead of a forward
+        overlay. fp32 master arithmetic, tensors written via CPU; the live
+        module is never touched."""
+        from safetensors.torch import save_file
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        tensors = {
+            key: (m + sign * self.sigma * e).cpu().contiguous()
+            for key, m, e in zip(self.param_keys, self.master, eps)
+        }
+        save_file(tensors, str(out_dir / "adapter_model.safetensors"))
+        self._peft_config.save_pretrained(str(out_dir))
+        return out_dir
 
     @torch.no_grad()
     def update(
@@ -402,6 +437,83 @@ def _score_population(
     return fits, lengths, tokens
 
 
+def _score_population_vllm(
+    engine: ESEngine,
+    vllm_engine: "VllmEngine",
+    noise: list[list[torch.Tensor]],
+    prompts: list[str],
+    columns: dict,
+    fitness: Callable[[list[str], list[str], dict], float],
+    decode: DecodeParams,
+    gen_seed: int,
+    wave: int,
+    scratch: Path,
+    collect: list | None = None,
+    collect_prompts: int = 0,
+) -> tuple[list[float], list[int], int]:
+    """``_score_population`` on the vLLM path: same contract, same interleaved
+    [+ε₀, −ε₀, ...] fitness layout, different batching mechanism.
+
+    Instead of the grouped-bmm hook, each member is materialized as a real
+    PEFT adapter and served via per-request ``LoRARequest`` — vLLM's
+    continuous batching mixes all ``wave`` members' rows in one call, so
+    ``es_vllm_max_loras`` (adapter slots per wave) replaces ``es_member_batch``
+    as the throughput lever. Per-member seeds are shared across the ± signs
+    (the CRN property of the HF path; moot under the greedy fitness every
+    winning recipe uses). Adapter ids come from the engine's monotone counter
+    and are never reused — vLLM caches adapters by id, and a reused id would
+    silently serve stale weights.
+    """
+    from vllm.lora.request import LoRARequest
+
+    by_sign: dict[float, list[float]] = {1.0: [], -1.0: []}
+    lengths: list[int] = []
+    tokens = 0
+    k = len(prompts)
+    for sign in (1.0, -1.0):
+        tag = "p" if sign > 0 else "n"
+        for start in range(0, len(noise), wave):
+            chunk = noise[start : start + wave]
+            member_dirs: list[Path] = []
+            try:
+                member_reqs = []
+                for j, eps in enumerate(chunk):
+                    lora_id = vllm_engine.next_lora_id()
+                    d = scratch / f"m{start + j}{tag}_{lora_id}"
+                    engine.materialize_member(eps, sign, d)
+                    member_dirs.append(d)
+                    member_reqs.append(LoRARequest(d.name, lora_id, str(d)))
+                # Rows member-major, k prompts per member — the same layout
+                # the HF path feeds the population hook.
+                chunk_prompts = [p for _ in chunk for p in prompts]
+                row_reqs = [r for r in member_reqs for _ in prompts]
+                row_seeds = [
+                    gen_seed + start + j for j in range(len(chunk)) for _ in prompts
+                ]
+                gen = vllm_engine.generate(
+                    chunk_prompts, decode, seeds=row_seeds, lora_requests=row_reqs
+                )
+            finally:
+                # Weights live in the engine's LoRA slots once generate
+                # returns (and the ids are never requested again) — the dirs
+                # are safe to drop even on the exception path.
+                for d in member_dirs:
+                    shutil.rmtree(d, ignore_errors=True)
+            tokens += gen.tokens
+            lengths.extend(len(c) for c in gen.completions)
+            for j in range(len(chunk)):
+                member = gen.completions[j * k : (j + 1) * k]
+                by_sign[sign].append(fitness(prompts, member, columns))
+                if collect is not None:
+                    member_idx = start + j
+                    for p in range(min(collect_prompts, k)):
+                        collect.append(
+                            (sign, member_idx, p, member[p], gen.clipped[j * k + p])
+                        )
+    fits = [f for pair in zip(by_sign[1.0], by_sign[-1.0]) for f in pair]
+    return fits, lengths, tokens
+
+
 def _warm_start_tokens(adapter: str) -> int | None:
     """The token bill of the run that produced ``adapter`` — checkpoints live
     inside run dirs, so the budget file sits next to or one level above."""
@@ -423,9 +535,14 @@ def _load_es_model(cfg: RunConfig) -> tuple[PreTrainedModel, int | None]:
     module tree matches what eval (and TRL) reload — wrapper architectures
     otherwise silently load zero adapter weights (see eval.runner._model_class);
     the warm-start path rides the same loader's adapter branch.
+
+    Under ``--use-vllm`` the model loads on CPU: it only does parameter
+    bookkeeping (fp32 master, checkpoint saves) while the vLLM engine owns the
+    GPU — generation runs through materialized member adapters instead.
     """
+    device = "cpu" if cfg.use_vllm else None
     if cfg.es_init_adapter:
-        model = load_model(cfg.model, cfg.es_init_adapter)
+        model = load_model(cfg.model, cfg.es_init_adapter, device)
         warm_tokens = _warm_start_tokens(cfg.es_init_adapter)
         if warm_tokens is None:
             logger.warning(
@@ -434,7 +551,7 @@ def _load_es_model(cfg: RunConfig) -> tuple[PreTrainedModel, int | None]:
                 cfg.es_init_adapter,
             )
     else:
-        model = load_model(cfg.model, "base")
+        model = load_model(cfg.model, "base", device)
         model = get_peft_model(model, lora_config(cfg.model, cfg.lora_r, cfg.lora_alpha))
         warm_tokens = None
     model.eval()  # dropout off: each member must score exactly the policy it perturbs
@@ -499,6 +616,7 @@ def run_es(cfg: RunConfig) -> Path:
             "the ES leg perturbs the LoRA subspace; full-weight ES is not "
             "implemented (drop --no-peft)"
         )
+    resolve_vllm_defaults(cfg)
 
     spec = get_task_spec(cfg.task)
     train_ds = build_dataset(
@@ -604,6 +722,51 @@ def run_es(cfg: RunConfig) -> Path:
         if cfg.es_fixed_batch
         else None
     )
+    # Opt-in vLLM fitness path: the engine loads the base model ONCE and never
+    # re-syncs (ES trains only the LoRA subspace) — per step it just serves the
+    # freshly materialized member adapters from tmpfs. On a crash the process
+    # dies and the OS reclaims the VRAM; stale scratch dirs from a crashed
+    # prior attempt of this run are swept below (pid suffix keeps concurrent
+    # runs apart).
+    vllm_engine = None
+    scratch_dir: Path | None = None
+    if cfg.use_vllm:
+        from grpo_es.vllm_backend import VllmEngine
+
+        scratch_root = (
+            Path(cfg.es_vllm_scratch)
+            if cfg.es_vllm_scratch
+            else Path("/dev/shm")
+            if Path("/dev/shm").is_dir()
+            else out / ".vllm_adapters"
+        )
+        base_dir = scratch_root / "grpo_es_vllm"
+        if base_dir.is_dir():
+            for stale in base_dir.glob(f"{out.name}-*"):
+                shutil.rmtree(stale, ignore_errors=True)
+        scratch_dir = base_dir / f"{out.name}-{os.getpid()}"
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        logger.warning(
+            "ES fitness via vLLM multi-LoRA (gmu=%.2f, waves of %d members; "
+            "es_member_batch is ignored on this path) — generation numerics "
+            "differ from the paper's plain-HF runs; never mix HF-run and "
+            "vLLM-run seeds in one comparison",
+            cfg.vllm_gpu_memory_utilization,
+            cfg.es_vllm_max_loras,
+        )
+        vllm_engine = VllmEngine(
+            cfg.model,
+            tok,
+            seed=cfg.seed,
+            gpu_memory_utilization=cfg.vllm_gpu_memory_utilization,
+            max_model_len=cfg.vllm_max_model_len,
+            enable_lora=True,
+            max_loras=cfg.es_vllm_max_loras,
+            max_lora_rank=cfg.lora_r,
+            model_impl=cfg.vllm_model_impl,
+            enforce_eager=cfg.vllm_enforce_eager,
+        )
+
     total_tokens = 0
     step_times: list[float] = []
     t_start = time.perf_counter()
@@ -634,20 +797,36 @@ def run_es(cfg: RunConfig) -> Path:
             and (step + 1) % cfg.inspect_every == 0
         )
         collect: list | None = [] if dump_this_step else None
-        fits, lengths, tokens = _score_population(
-            engine,
-            noise,
-            prompts,
-            columns,
-            fitness,
-            decode,
-            tok,
-            model,
-            gen_seed,
-            cfg.es_member_batch,
-            collect=collect,
-            collect_prompts=cfg.inspect_max_prompts if dump_this_step else 0,
-        )
+        if vllm_engine is not None:
+            fits, lengths, tokens = _score_population_vllm(
+                engine,
+                vllm_engine,
+                noise,
+                prompts,
+                columns,
+                fitness,
+                decode,
+                gen_seed,
+                cfg.es_vllm_max_loras,
+                scratch_dir,
+                collect=collect,
+                collect_prompts=cfg.inspect_max_prompts if dump_this_step else 0,
+            )
+        else:
+            fits, lengths, tokens = _score_population(
+                engine,
+                noise,
+                prompts,
+                columns,
+                fitness,
+                decode,
+                tok,
+                model,
+                gen_seed,
+                cfg.es_member_batch,
+                collect=collect,
+                collect_prompts=cfg.inspect_max_prompts if dump_this_step else 0,
+            )
         total_tokens += tokens
         engine.update(noise, fits, shuffle=shuffle_rng)
 
@@ -726,6 +905,9 @@ def run_es(cfg: RunConfig) -> Path:
     model.save_pretrained(str(out / "checkpoint-final"))
 
     runtime = time.perf_counter() - t_start
+    if vllm_engine is not None:
+        vllm_engine.shutdown()
+        shutil.rmtree(scratch_dir, ignore_errors=True)
     budget = TokenBudgetLog(
         num_tokens=total_tokens + (warm_tokens or 0),
         global_step=cfg.es_steps,
